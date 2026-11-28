@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alunos cadastrados - Academia IFMG</title>
+</head>
+<body>
+    <header>
+        <h1>Academia IFMG</h1>
+        <p>Gerenciamento de alunos</p>
+    </header>
+
+    <main>
+        <h2>Alunos cadastrados</h2>
+
+        <p>Total de alunos: {{ total_alunos }}</p>
+
+        <p>
+            <a href="{% url 'cadastrar_aluno' %}">
+                Cadastrar novo aluno
+            </a>
+        </p>
+
+        {% if alunos %}
+            <table border="1" cellpadding="8">
+                <thead>
+                    <tr>
+                        <th>Identificador</th>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>Idade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for aluno in alunos %}
+                        <tr>
+                            <td>{{ aluno.identificador }}</td>
+                            <td>{{ aluno.first_name }} {{ aluno.last_name }}</td>
+                            <td>{{ aluno.email }}</td>
+                            <td>{{ aluno.idade|default:"Não informada" }}</td>
+                            <td>
+                                <a href="{% url 'detalhar_aluno' aluno.id %}">
+                                    Ver detalhes
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Nenhum aluno cadastrado.</p>
+        {% endif %}
+
+        <p>
+            <a href="{% url 'painel_instrutor' %}">
+                Voltar ao painel
+            </a>
+        </p>
+    </main>
+</body>
+</html>

@@ -71,3 +71,16 @@ registro ao aluno e ao instrutor responsável. As operações utilizam `transact
 ### Cadastro e evolução
 Cadastro de alunos integrado ao histórico de peso corporal. Ao cadastrar um aluno, o sistema registra seu peso inicial em `RegistroEvolucao`, vinculando o registro ao aluno e ao instrutor responsável. 
 As operações utilizam `transaction.atomic()` para garantir a consistência dos dados. Integração validada por teste no Django Shell.
+
+### Cadastro de alunos integrado ao painel do instrutor
+O painel do instrutor foi integrado ao formulário de cadastro de alunos. O cadastro cria usuários com perfil de aluno e registra automaticamente o peso inicial em `RegistroEvolucao`, associado ao aluno e ao instrutor responsável. 
+O fluxo completo foi testado pelo navegador e os dados foram conferidos diretamente no PostgreSQL pelo DBeaver.
+
+### Listagem de alunos
+Implementada a consulta de alunos no painel do instrutor. A listagem apresenta identificador, nome, e-mail e idade, além da quantidade total de alunos cadastrados. 
+O acesso é restrito ao perfil de instrutor. O painel agora permite acessar tanto o cadastro quanto a consulta de alunos.
+
+### Detalhamento e evolução corporal dos alunos
+Implementada a página de detalhes dos alunos, acessível pelo painel do instrutor através da listagem. 
+A página apresenta os dados pessoais, o histórico de evolução corporal e um formulário para registrar novas medições. Cada medição é vinculada ao aluno e ao instrutor responsável, 
+preservando os registros anteriores. O acesso é restrito aos instrutores. Testes de funcionamento pendentes.

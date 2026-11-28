@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Academia IFMG</title>
+</head>
+<body>
+    <h1>Academia IFMG</h1>
+
+    <h2>Entrar</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label for="id_username">Identificador:</label>
+        <input type="text" name="username" id="id_username" required>
+
+        <label for="id_password">Senha:</label>
+        <input type="password" name="password" id="id_password" required>
+
+        <button type="submit">Entrar</button>
+    </form>
+
+    {% if form.errors %}
+        <p>Identificador ou senha incorretos.</p>
+    {% endif %}
+</body>
+</html>
