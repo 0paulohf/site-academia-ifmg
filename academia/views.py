@@ -1,7 +1,9 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.shortcuts import render, redirect
 from .forms import CadastroAlunoForm
+from .models import RegistroEvolucao
 
 
 @login_required
@@ -13,7 +15,15 @@ def cadastrar_aluno(request):
         form = CadastroAlunoForm(request.POST)
 
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                aluno = form.save()
+
+                RegistroEvolucao.objects.create(
+                    aluno=aluno,
+                    registrado_por=request.user,
+                    peso_corporal=form.cleaned_data['peso_corporal']
+                )
+
             return redirect('cadastrar_aluno')
     else:
         form = CadastroAlunoForm()

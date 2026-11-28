@@ -52,3 +52,58 @@ class Usuario(AbstractUser):
 
     USERNAME_FIELD = 'identificador'
     REQUIRED_FIELDS = []
+    
+    SEXO_CHOICES = [
+        ('masculino', 'Masculino'),
+        ('feminino', 'Feminino'),
+        ('outro', 'Outro'),
+        ('nao_informado', 'Prefiro não informar'),
+    ]
+
+    idade = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True
+    )
+
+    sexo = models.CharField(
+        max_length=20,
+        choices=SEXO_CHOICES,
+        null=True,
+        blank=True
+    )
+
+    altura = models.DecimalField(
+        max_digits=3,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
+
+
+class RegistroEvolucao(models.Model):
+    aluno = models.ForeignKey(
+        Usuario,
+        on_delete=models.CASCADE,
+        related_name='registros_evolucao'
+    )
+
+    registrado_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name='evolucoes_registradas'
+    )
+
+    data = models.DateField(auto_now_add=True)
+
+    peso_corporal = models.DecimalField(
+        max_digits=5,
+        decimal_places=2
+    )
+
+    observacoes = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    def __str__(self):
+        return f'{self.aluno.identificador} - {self.peso_corporal} kg'

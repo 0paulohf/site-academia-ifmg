@@ -1,13 +1,73 @@
-criada a base do django
+# Andamento do Backend — Academia IFMG
 
-criada tabela usuario no banco
+### Estrutura e configuração
+- Projeto desenvolvido em Django, com PostgreSQL.
+- Ambiente virtual e variáveis de ambiente configurados.
+- Aplicações `core` e `academia` criadas.
+- Fuso horário e idioma configurados para o Brasil.
 
-criado um usuario admin
+### Usuários e autenticação
+- Criado o modelo personalizado `Usuario`, baseado em `AbstractUser`.
+- Login utilizando identificador e senha.
+- Perfis implementados: aluno, instrutor e administrador.
+- Senhas protegidas com hash do Django.
+- Django Admin configurado para gerenciar usuários.
 
-academia/admin.py ->listagem de usuários e formulários de criação e edição que utilizam os mecanismos de senha do Django.
+### Cadastro de alunos
+- Criado o formulário `CadastroAlunoForm`.
+- Criada a view `cadastrar_aluno`.
+- Cadastro protegido por autenticação e permissão de instrutor.
+- Perfil definido automaticamente como aluno.
+- Testes de autorização e cadastro realizados com sucesso.
 
-criado sistema de cadastro de usuario.
+### Atualização do cadastro
+- Adicionados ao modelo `Usuario` os campos `idade`, `sexo` e `altura`.
+- Campos configurados como opcionais.
+- Peso será registrado futuramente no histórico de evolução do aluno.
 
-criacao do cadastro de alunos pelo instrutor
+### Atualização do modelo Usuario
+Adicionados três campos em `academia/models.py`:
+- `idade`: idade do aluno.
+- `sexo`: sexo, com opções predefinidas.
+- `altura`: altura em metros.
 
-academia/forms.py
+Os campos são opcionais para preservar os usuários já cadastrados.
+
+O peso será armazenado futuramente em `RegistroEvolucao`, permitindo acompanhar alterações.
+
+**Estado:** modelo atualizado; migração pendente.
+
+### Cadastro de alunos
+Formulário `CadastroAlunoForm` atualizado para receber identificador, nome,
+sobrenome, e-mail, idade, sexo, altura e senha. O perfil continua sendo definido automaticamente como aluno.
+
+### Cadastro de alunos
+Formulário `CadastroAlunoForm` atualizado e testado. 
+Reconhece identificador, nome, sobrenome, e-mail, idade, sexo, altura e senhas. O perfil é definido automaticamente como aluno.
+
+### Cadastro de alunos
+Formulário `CadastroAlunoForm` atualizado e testado. Reconhece todos os campos da tela e passou na validação dos dados de teste. 
+Perfil definido automaticamente como aluno. Salvamento no banco ainda pendente de confirmação.
+
+### Cadastro de alunos
+Formulário atualizado e testado, recebendo todos os campos da tela e salvando corretamente no PostgreSQL. 
+A view `cadastrar_aluno` já é compatível com os novos campos e mantém o acesso restrito aos instrutores.
+
+### Registro de evolução
+Criado o modelo `RegistroEvolucao`, vinculado ao aluno e ao responsável pelo registro. Armazena data, peso corporal e observações, permitindo acompanhar a evolução física ao longo do tempo.
+**Estado:** modelo adicionado; migração pendente.
+
+### Registro de evolução
+Modelo `RegistroEvolucao` criado e migração aplicada no PostgreSQL. Armazena aluno, responsável, data, peso corporal e observações.
+
+### Cadastro e evolução
+Preparação do `CadastroAlunoForm` para receber o peso corporal inicial, 
+que será armazenado em `RegistroEvolucao`, separado dos dados permanentes do usuário.
+
+### Cadastro e evolução
+O cadastro de alunos foi integrado ao histórico de peso corporal. Ao cadastrar um aluno, o sistema registra seu peso inicial em `RegistroEvolucao`, vinculando o 
+registro ao aluno e ao instrutor responsável. As operações utilizam `transaction.atomic()` para garantir a consistência dos dados.
+
+### Cadastro e evolução
+Cadastro de alunos integrado ao histórico de peso corporal. Ao cadastrar um aluno, o sistema registra seu peso inicial em `RegistroEvolucao`, vinculando o registro ao aluno e ao instrutor responsável. 
+As operações utilizam `transaction.atomic()` para garantir a consistência dos dados. Integração validada por teste no Django Shell.
