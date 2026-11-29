@@ -1,0 +1,386 @@
+:root {
+    color-scheme: light;
+    --forest: #155a45;
+    --forest-deep: #124a39;
+    --forest-dark: #20352e;
+    --forest-muted: #39544a;
+    --paper: #f4f7f3;
+    --surface: #fff;
+    --line: #cbd4ce;
+    --focus: #b5870c;
+    font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    background: var(--paper);
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--forest-dark);
+    background: var(--paper);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: 8px;
+    padding: 10px 14px;
+    transform: translateY(-160%);
+    border-radius: 4px;
+    color: var(--surface);
+    background: var(--forest-deep);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.site-header {
+    min-height: 68px;
+    padding: 0 max(6vw, calc((100vw - 1200px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--surface);
+    background: var(--forest);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.brand__name {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.brand__campus,
+.header-note {
+    font-size: 13px;
+}
+
+.brand__campus span {
+    padding: 0 5px;
+    color: #f1c84b;
+}
+
+.workout-shell {
+    width: min(920px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 32px 0 56px;
+}
+
+.back-link {
+    color: var(--forest);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.page-intro {
+    margin: 18px 0 24px;
+}
+
+.page-intro h1 {
+    margin: 0;
+    font-family: 'Fira Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+}
+
+.page-intro p,
+.section-help {
+    margin: 8px 0 0;
+    color: var(--forest-muted);
+}
+
+.workout-section {
+    min-width: 0;
+    margin: 0 0 18px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+}
+
+.workout-section legend {
+    padding: 0 8px;
+    font-family: 'Fira Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.field {
+    min-width: 0;
+}
+
+.field--wide {
+    grid-column: 1 / -1;
+}
+
+.field label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 9px 12px;
+    border: 1px solid #9cac9f;
+    border-radius: 4px;
+    color: var(--forest-dark);
+    background: var(--surface);
+}
+
+.field textarea {
+    min-height: 84px;
+    resize: vertical;
+}
+
+.field-error {
+    margin: 5px 0 0;
+    color: #a12622;
+    font-size: 13px;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.submit-button:focus-visible,
+.secondary-button:focus-visible,
+.remove-exercise:focus-visible,
+.cancel-link:focus-visible,
+.brand:focus-visible,
+.back-link:focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.exercise-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.exercise-row {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fbfcfb;
+}
+
+.exercise-row__heading {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.exercise-row__heading h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.remove-exercise,
+.secondary-button {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--forest-dark);
+    background: var(--surface);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.remove-exercise:hover,
+.secondary-button:hover {
+    border-color: var(--forest);
+    background: #edf2eb;
+}
+
+.remove-exercise:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.secondary-button {
+    margin-top: 16px;
+}
+
+.form-status,
+.prototype-note {
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-status {
+    border: 1px solid #bd7d62;
+    color: #6a2710;
+    background: #fff0e9;
+}
+
+.form-status[data-state='notice'] {
+    border: 1px solid #8da99a;
+    color: #173c2e;
+    background: #e6f0e9;
+}
+
+.prototype-note {
+    margin: 16px 0;
+    color: var(--forest-muted);
+    background: #edf2eb;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+}
+
+.cancel-link {
+    color: var(--forest);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.cancel-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.submit-button {
+    min-height: 50px;
+    padding: 0 20px;
+    border: 1px solid var(--forest);
+    border-radius: 4px;
+    color: var(--surface);
+    background: var(--forest);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-button:hover {
+    border-color: var(--forest-deep);
+    background: var(--forest-deep);
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        min-height: 60px;
+        padding: 0 16px;
+    }
+
+    .header-note {
+        display: none;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand__campus {
+        font-size: 12px;
+    }
+
+    .workout-shell {
+        width: calc(100% - 28px);
+        padding-top: 26px;
+    }
+
+    .workout-section {
+        padding: 18px 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .field--wide {
+        grid-column: auto;
+    }
+
+    .exercise-row {
+        padding: 14px;
+    }
+
+    .form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .submit-button {
+        width: 100%;
+    }
+
+    .cancel-link {
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

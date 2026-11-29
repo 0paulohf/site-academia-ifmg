@@ -1,0 +1,401 @@
+@font-face {
+    font-family: 'Fira Sans';
+    src: url('../assets/fonts/fira-sans-latin-700.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --forest: #155a45;
+    --forest-deep: #124a39;
+    --forest-dark: #20352e;
+    --forest-muted: #39544a;
+    --paper: #f4f7f3;
+    --surface: #fff;
+    --line: #cbd4ce;
+    --focus: #b5870c;
+    font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--paper);
+    scrollbar-color: var(--forest) var(--paper);
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--forest-dark);
+    background: var(--paper);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+::selection {
+    color: var(--surface);
+    background: var(--forest);
+}
+
+a {
+    color: inherit;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: 8px;
+    padding: 10px 14px;
+    transform: translateY(-160%);
+    border-radius: 4px;
+    color: var(--surface);
+    background: var(--forest-deep);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.site-header {
+    min-height: 68px;
+    padding: 0 max(6vw, calc((100vw - 1200px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--surface);
+    background: var(--forest);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.brand__name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.brand__campus,
+.header-note {
+    font-size: 13px;
+}
+
+.brand__campus span {
+    padding: 0 5px;
+    color: #f1c84b;
+}
+
+.header-note {
+    color: #e2eee8;
+}
+
+.app-shell {
+    width: min(1000px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 34px 0 64px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--forest-muted);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: var(--forest-deep);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.back-link svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.page-intro {
+    margin: 20px 0 25px;
+}
+
+.page-intro h1 {
+    margin: 0;
+    font-family: 'Fira Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+}
+
+.page-intro p {
+    margin: 8px 0 0;
+    color: var(--forest-muted);
+}
+
+.workout-list {
+    min-width: 0;
+}
+
+.empty-state {
+    min-height: 370px;
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.empty-state__icon {
+    width: 58px;
+    height: 58px;
+    margin-bottom: 17px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--forest);
+    background: #e8f0ea;
+}
+
+.empty-state__icon svg {
+    width: 27px;
+    height: 27px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.empty-state h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.empty-state p {
+    max-width: 42ch;
+    margin: 9px 0 0;
+    color: var(--forest-muted);
+}
+
+.workout-cards {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.workout-card {
+    min-width: 0;
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+}
+
+.workout-card__details {
+    min-width: 0;
+}
+
+.workout-card h2 {
+    overflow-wrap: anywhere;
+    margin: 0;
+    font-family: 'Fira Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+
+.workout-card__last-execution {
+    margin: 10px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: var(--forest-muted);
+    font-size: 14px;
+}
+
+.workout-card__last-execution strong {
+    color: var(--forest-dark);
+    font-weight: 600;
+}
+
+.workout-card__actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.workout-action {
+    min-height: 44px;
+    padding: 9px 13px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--forest-dark);
+    background: var(--surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    transition:
+        border-color 160ms ease-out,
+        background-color 160ms ease-out,
+        color 160ms ease-out;
+}
+
+.workout-action:not(:disabled):hover {
+    border-color: var(--forest);
+    background: #edf2eb;
+}
+
+.workout-action--primary {
+    border-color: var(--forest);
+    color: var(--surface);
+    background: var(--forest);
+}
+
+.workout-action--primary:not(:disabled):hover {
+    border-color: var(--forest-deep);
+    color: var(--surface);
+    background: var(--forest-deep);
+}
+
+.workout-action:disabled {
+    cursor: not-allowed;
+    opacity: 0.62;
+}
+
+.workout-action:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.brand:focus-visible,
+.back-link:focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+.app-shell:focus {
+    outline: none;
+}
+
+@media (max-width: 760px) {
+    .workout-card {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .workout-card__actions {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 520px) {
+    .site-header {
+        min-height: 60px;
+        padding: 0 16px;
+    }
+
+    .header-note {
+        display: none;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand__campus {
+        font-size: 12px;
+    }
+
+    .app-shell {
+        width: calc(100% - 28px);
+        padding-top: 28px;
+    }
+
+    .page-intro {
+        margin: 18px 0 20px;
+    }
+
+    .page-intro h1 {
+        font-size: 28px;
+    }
+
+    .page-intro p {
+        font-size: 14px;
+    }
+
+    .empty-state {
+        min-height: 310px;
+        padding: 32px 18px;
+    }
+
+    .empty-state h2 {
+        font-size: 19px;
+    }
+
+    .empty-state p {
+        font-size: 14px;
+    }
+
+    .workout-card {
+        padding: 18px 16px;
+    }
+
+    .workout-card h2 {
+        font-size: 20px;
+    }
+
+    .workout-card__actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workout-action--primary {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

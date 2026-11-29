@@ -107,3 +107,47 @@ class RegistroEvolucao(models.Model):
 
     def __str__(self):
         return f'{self.aluno.identificador} - {self.peso_corporal} kg'
+
+
+class FichaTreino(models.Model):
+    aluno = models.ForeignKey(
+        Usuario,
+        on_delete=models.CASCADE,
+        related_name='fichas_treino'
+    )
+
+    criada_por = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name='fichas_treino_criadas'
+    )
+
+    titulo = models.CharField(max_length=100)
+    objetivo = models.CharField(max_length=200)
+    divisao = models.CharField(max_length=50)
+    orientacoes = models.TextField(blank=True)
+    criada_em = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.titulo} - {self.aluno.identificador}'
+
+
+class ExercicioTreino(models.Model):
+    ficha = models.ForeignKey(
+        FichaTreino,
+        on_delete=models.CASCADE,
+        related_name='exercicios'
+    )
+
+    nome = models.CharField(max_length=100)
+    series = models.PositiveSmallIntegerField()
+    repeticoes = models.CharField(max_length=30)
+    carga = models.CharField(max_length=30, blank=True)
+    intervalo = models.CharField(max_length=30, blank=True)
+    orientacao = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ('id',)
+
+    def __str__(self):
+        return self.nome

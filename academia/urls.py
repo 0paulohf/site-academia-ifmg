@@ -10,6 +10,16 @@ urlpatterns = [
         name='painel_aluno'
     ),
     path(
+        'treinos/',
+        views.listar_treinos,
+        name='treinos'
+    ),
+    path(
+        'meu-progresso/',
+        views.meu_progresso,
+        name='meu_progresso'
+    ),
+    path(
         'instrutor/',
         views.painel_instrutor,
         name='painel_instrutor'
@@ -33,5 +43,10 @@ urlpatterns = [
         'alunos/<int:aluno_id>/',
         views.detalhar_aluno,
         name='detalhar_aluno'
+    ),
+    path(
+        'alunos/<int:aluno_id>/fichas/criar/',
+        views.criar_ficha_treino,
+        name='criar_ficha_treino'
     ),
 ]

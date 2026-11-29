@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Treinos - Academia IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/treinos.css' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a class="brand" href="{% url 'painel_aluno' %}" aria-label="Academia, IFMG Campus Bambuí — início">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </a>
+            <span class="header-note">Área do aluno</span>
+        </header>
+
+        <main class="app-shell" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'painel_aluno' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                <span>Voltar ao início</span>
+            </a>
+
+            <header class="page-intro">
+                <h1>Treinos</h1>
+                <p>Acompanhe os treinos disponibilizados pelo professor.</p>
+            </header>
+
+            <section class="workout-list" aria-label="Treinos disponíveis">
+                {% if not workouts %}
+                <div class="empty-state" role="status" aria-labelledby="empty-title">
+                    <span class="empty-state__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M5 6.5h14M5 12h14M5 17.5h14" />
+                            <circle cx="3.5" cy="6.5" r=".5" />
+                            <circle cx="3.5" cy="12" r=".5" />
+                            <circle cx="3.5" cy="17.5" r=".5" />
+                        </svg>
+                    </span>
+                    <h2 id="empty-title">Nenhum treino disponível</h2>
+                    <p>Quando o professor publicar um treino, ele aparecerá aqui.</p>
+                </div>
+                {% else %}
+                <ul class="workout-cards">
+                    {% for workout in workouts %}
+                    <li class="workout-card">
+                        <div class="workout-card__details">
+                            <h2>{{ workout.title }}</h2>
+                            <p class="workout-card__last-execution">
+                                <span>Última execução</span>
+                                <strong>{{ workout.last_executed|default:"Ainda não registrado" }}</strong>
+                            </p>
+                        </div>
+                        <div class="workout-card__actions" role="group" aria-label="Ações do treino">
+                            <button
+                                class="workout-action workout-action--primary"
+                                type="button"
+                                disabled
+                                aria-label="Ver treino, indisponível nesta versão"
+                            >
+                                Ver treino
+                            </button>
+                            <button
+                                class="workout-action"
+                                type="button"
+                                disabled
+                                aria-label="Evolução, indisponível nesta versão"
+                            >
+                                Evolução
+                            </button>
+                            <button
+                                class="workout-action"
+                                type="button"
+                                disabled
+                                aria-label="Feedbacks, indisponível nesta versão"
+                            >
+                                Feedbacks
+                            </button>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </section>
+        </main>
+    </body>
+</html>

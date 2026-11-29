@@ -1,0 +1,346 @@
+@font-face {
+    font-family: 'Fira Sans';
+    src: url('../assets/fonts/fira-sans-latin-700.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --forest: #155a45;
+    --forest-deep: #124a39;
+    --forest-dark: #20352e;
+    --forest-muted: #39544a;
+    --paper: #f4f7f3;
+    --surface: #fff;
+    --signal: #f1c84b;
+    --line: #cbd4ce;
+    --focus: #b5870c;
+    font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--paper);
+    scrollbar-color: var(--forest) var(--paper);
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--forest-dark);
+    background: var(--paper);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+::selection {
+    color: var(--surface);
+    background: var(--forest);
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    left: 8px;
+    padding: 10px 14px;
+    transform: translateY(-160%);
+    border-radius: 4px;
+    color: var(--surface);
+    background: var(--forest-deep);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.site-header {
+    min-height: 68px;
+    padding: 0 max(6vw, calc((100vw - 1200px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--surface);
+    background: var(--forest);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand__name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.brand__campus,
+.header-note {
+    font-size: 13px;
+}
+
+.brand__campus span {
+    padding: 0 5px;
+    color: var(--signal);
+}
+
+.header-note {
+    color: #e2eee8;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.logout-button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid #e2eee8;
+    border-radius: 4px;
+    color: var(--surface);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    color: var(--forest);
+    background: var(--surface);
+}
+
+.logout-button:focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+}
+
+.app-shell {
+    width: min(960px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 46px 0 56px;
+}
+
+.page-intro {
+    margin-bottom: 28px;
+}
+
+.page-intro h1 {
+    margin: 0;
+    font-family: 'Fira Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+}
+
+.page-intro p {
+    margin: 8px 0 0;
+    color: var(--forest-muted);
+}
+
+.task-panel {
+    padding: 28px 32px;
+    border: 1px solid #d5ddd7;
+    border-radius: 7px;
+    background: var(--surface);
+}
+
+.task-panel > h2 {
+    margin: 0;
+    font-family: 'Fira Sans', system-ui, 'Segoe UI', Tahoma, sans-serif;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.task-list {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.task-row {
+    min-height: 120px;
+    padding: 22px 4px;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.task-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e8f0ea;
+}
+
+.task-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: var(--forest);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.task-copy {
+    min-width: 0;
+}
+
+.task-copy h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.task-copy p {
+    margin: 4px 0 0;
+    color: var(--forest-muted);
+    font-size: 14px;
+}
+
+.task-button {
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--forest);
+    border-radius: 4px;
+    color: var(--surface);
+    background: var(--forest);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.task-button:hover {
+    border-color: var(--forest-deep);
+    background: var(--forest-deep);
+}
+
+.task-button--secondary {
+    color: var(--forest-dark);
+    border-color: var(--line);
+    background: var(--surface);
+}
+
+.task-button--secondary:hover {
+    border-color: var(--forest);
+    background: #edf2eb;
+}
+
+.prototype-note {
+    margin: 22px 0 0;
+    color: var(--forest-muted);
+    font-size: 13px;
+}
+
+.brand:focus-visible,
+.task-button:focus-visible,
+.skip-link:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+    .site-header {
+        min-height: 60px;
+        padding: 0 16px;
+    }
+
+    .brand {
+        gap: 10px;
+    }
+
+    .brand__campus {
+        font-size: 12px;
+    }
+
+    .header-note {
+        display: none;
+    }
+
+    .header-actions {
+        gap: 0;
+    }
+
+    .app-shell {
+        width: calc(100% - 32px);
+        padding-top: 32px;
+    }
+
+    .page-intro {
+        margin-bottom: 22px;
+    }
+
+    .page-intro h1 {
+        font-size: 30px;
+    }
+
+    .task-panel {
+        padding: 22px 18px;
+    }
+
+    .task-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 12px;
+        padding: 18px 0;
+    }
+
+    .task-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .task-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .task-copy h3 {
+        font-size: 17px;
+    }
+
+    .task-button {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+
+@media (max-width: 360px) {
+    .app-shell {
+        width: calc(100% - 28px);
+    }
+
+    .task-panel {
+        padding: 20px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

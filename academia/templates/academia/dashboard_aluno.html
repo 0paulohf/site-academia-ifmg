@@ -1,32 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Início - Academia IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/pagina_inicio.css' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a class="brand" href="{% url 'painel_aluno' %}" aria-label="Academia, IFMG Campus Bambuí — início">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </a>
+            <div class="header-actions">
+                <span class="header-note">Área do aluno</span>
+                <form class="logout-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-button" type="submit">Sair</button>
+                </form>
+            </div>
+        </header>
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Área do aluno - Academia IFMG</title>
-</head>
-<body>
-    <header>
-        <h1>Academia IFMG</h1>
-        <p>Área do aluno</p>
-    </header>
+        <main class="app-shell" id="conteudo" tabindex="-1">
+            <div class="page-intro">
+                <div>
+                    <h1>Academia do campus</h1>
+                    <p>Acompanhe sua rotina na academia.</p>
+                </div>
+            </div>
 
-    <main>
-        <h2>Bem-vindo, {{ request.user.first_name }}!</h2>
+            <div class="dashboard-grid">
+                <section class="frequency-panel" aria-labelledby="frequency-title">
+                    <div class="section-heading">
+                        <div>
+                            <p id="frequency-help">Identificador: {{ request.user.identificador }}</p>
+                            <p>Nome: {{ request.user.first_name }} {{ request.user.last_name }}</p>
+                        </div>
+                    </div>
+                </section>
 
-        <p>Acompanhe sua rotina na academia.</p>
-
-        <section>
-            <h3>Minha conta</h3>
-            <p>Identificador: {{ request.user.identificador }}</p>
-            <p>Nome: {{ request.user.first_name }} {{ request.user.last_name }}</p>
-        </section>
-
-        <section>
-            <h3>Área de treinamento</h3>
-            <p>Suas fichas de treino e informações de evolução estarão disponíveis aqui.</p>
-        </section>
-    </main>
-</body>
+                <section class="access-panel" aria-labelledby="access-title">
+                    <h2 id="access-title">Acessos</h2>
+                    <div class="section-actions" role="group" aria-label="Áreas da academia">
+                        <a class="section-button" href="{% url 'treinos' %}">
+                            <span>Treinos</span>
+                            <span class="section-button__arrow" aria-hidden="true"></span>
+                        </a>
+                        <a class="section-button" href="{% url 'meu_progresso' %}">
+                            <span>Meu progresso</span>
+                            <span class="section-button__arrow" aria-hidden="true"></span>
+                        </a>
+                    </div>
+                    <p class="navigation-status" id="navigation-status" role="status" aria-live="polite" hidden></p>
+                </section>
+            </div>
+        </main>
+    </body>
 </html>

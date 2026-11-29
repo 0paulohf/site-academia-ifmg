@@ -1,0 +1,191 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Nova ficha de treino - Academia IFMG</title>
+        <link rel="stylesheet" href="{% static 'css/criarTreino.css' %}" />
+        <script src="{% static 'js/criarTreino.js' %}" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a
+                class="brand"
+                href="{% url 'painel_instrutor' %}"
+                aria-label="Academia, IFMG Campus Bambuí — área do professor"
+            >
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </a>
+            <span class="header-note">Painel do professor</span>
+        </header>
+
+        <main class="workout-shell" id="conteudo" tabindex="-1">
+            <a class="back-link" id="back-to-profile" href="{% url 'detalhar_aluno' aluno.id %}">Voltar ao perfil do aluno</a>
+            <header class="page-intro">
+                <h1>Criar ficha de treino</h1>
+                <p id="workout-student">
+                    Ficha para {{ aluno.get_full_name|default:aluno.identificador }} · Matrícula {{ aluno.identificador }}
+                </p>
+            </header>
+
+            {% if save_not_ready %}
+                <p class="form-status" role="status">
+                    O salvamento da ficha ainda não está disponível. Os dados não foram armazenados.
+                </p>
+            {% endif %}
+
+            <form id="workout-form" method="post">
+                {% csrf_token %}
+                <fieldset class="workout-section">
+                    <legend>Informações da ficha</legend>
+                    <div class="form-grid">
+                        <div class="field field--wide">
+                            <label for="workout-title">Nome da ficha <span aria-hidden="true">*</span></label>
+                            <input
+                                id="workout-title"
+                                name="titulo"
+                                type="text"
+                                maxlength="80"
+                                required
+                                placeholder="Ex.: Treino A"
+                            />
+                        </div>
+                        <div class="field">
+                            <label for="workout-goal">Objetivo <span aria-hidden="true">*</span></label>
+                            <input
+                                id="workout-goal"
+                                name="objetivo"
+                                type="text"
+                                maxlength="120"
+                                required
+                                placeholder="Ex.: condicionamento"
+                            />
+                        </div>
+                        <div class="field">
+                            <label for="workout-division">Divisão <span aria-hidden="true">*</span></label>
+                            <select id="workout-division" name="divisao" required>
+                                <option value="" selected disabled>Selecione</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="Corpo inteiro">Corpo inteiro</option>
+                                <option value="Outra">Outra</option>
+                            </select>
+                        </div>
+                        <div class="field field--wide" id="custom-division-field" hidden>
+                            <label for="custom-division">Nome da divisão <span aria-hidden="true">*</span></label>
+                            <input id="custom-division" type="text" maxlength="60" placeholder="Informe a divisão" />
+                        </div>
+                        <div class="field field--wide">
+                            <label for="workout-notes">Orientações gerais</label>
+                            <textarea
+                                id="workout-notes"
+                                name="orientacoes"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Instruções para o aluno"
+                            ></textarea>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="workout-section">
+                    <legend>Exercícios</legend>
+                    <p class="section-help">
+                        Informe a prescrição de cada exercício. O registro do que o aluno realizou será feito na sessão.
+                    </p>
+                    <div id="exercise-list" class="exercise-list"></div>
+                    <button class="secondary-button" id="add-exercise" type="button">Adicionar exercício</button>
+                </fieldset>
+
+                <template id="exercise-template">
+                    <article class="exercise-row">
+                        <header class="exercise-row__heading">
+                            <h2>Exercício</h2>
+                            <button class="remove-exercise" type="button">Remover</button>
+                        </header>
+                        <div class="form-grid">
+                            <div class="field field--wide">
+                                <label>Nome do exercício <span aria-hidden="true">*</span></label>
+                                <input
+                                    data-field="nome"
+                                    type="text"
+                                    maxlength="100"
+                                    required
+                                    placeholder="Ex.: Agachamento"
+                                />
+                            </div>
+                            <div class="field">
+                                <label>Séries <span aria-hidden="true">*</span></label>
+                                <input
+                                    data-field="series"
+                                    type="number"
+                                    min="1"
+                                    max="30"
+                                    step="1"
+                                    required
+                                    inputmode="numeric"
+                                />
+                            </div>
+                            <div class="field">
+                                <label>Repetições <span aria-hidden="true">*</span></label>
+                                <input
+                                    data-field="repeticoes"
+                                    type="text"
+                                    maxlength="30"
+                                    required
+                                    placeholder="Ex.: 10 a 12"
+                                />
+                            </div>
+                            <div class="field">
+                                <label>Carga prevista (kg)</label>
+                                <input
+                                    data-field="carga"
+                                    type="number"
+                                    min="0"
+                                    step="0.5"
+                                    inputmode="decimal"
+                                    placeholder="Opcional"
+                                />
+                            </div>
+                            <div class="field">
+                                <label>Intervalo (segundos) <span aria-hidden="true">*</span></label>
+                                <input
+                                    data-field="intervalo"
+                                    type="number"
+                                    min="0"
+                                    max="3600"
+                                    step="1"
+                                    required
+                                    inputmode="numeric"
+                                />
+                            </div>
+                            <div class="field field--wide">
+                                <label>Orientação de execução</label>
+                                <textarea
+                                    data-field="orientacao"
+                                    rows="2"
+                                    maxlength="300"
+                                    placeholder="Orientações do instrutor"
+                                ></textarea>
+                            </div>
+                        </div>
+                    </article>
+                </template>
+
+                <p class="form-status" id="workout-status" role="status" aria-live="polite" hidden></p>
+                <p class="prototype-note">
+                    Protótipo: você pode preencher e validar a ficha, mas ela ainda não será salva.
+                </p>
+                <div class="form-actions">
+                    <a class="cancel-link" id="cancel-workout" href="{% url 'detalhar_aluno' aluno.id %}">Cancelar</a>
+                    <button class="submit-button" type="submit">Validar ficha</button>
+                </div>
+            </form>
+        </main>
+    </body>
+</html>

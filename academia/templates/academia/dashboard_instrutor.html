@@ -1,36 +1,68 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Área do professor - Academia IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/pag_inicio_professor.css' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <div class="brand" aria-label="Academia, IFMG Campus Bambuí">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </div>
+            <div class="header-actions">
+                <span class="header-note">Painel do professor</span>
+                <form class="logout-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout-button" type="submit">Sair</button>
+                </form>
+            </div>
+        </header>
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Área do professor - Academia IFMG</title>
-</head>
-<body>
-    <header>
-        <h1>Academia IFMG</h1>
-        <p>Área do professor</p>
-    </header>
+        <main class="app-shell" id="conteudo" tabindex="-1">
+            <header class="page-intro">
+                <h1>Área do professor</h1>
+                <p>Gerencie cadastros e consulte os alunos da academia.</p>
+            </header>
 
-    <main>
-        <h2>Painel do instrutor</h2>
-        <p>Gerenciamento e acompanhamento dos alunos.</p>
+            <section class="task-panel" aria-labelledby="task-title">
+                <h2 id="task-title">O que deseja fazer?</h2>
 
-        <section>
-            <h3>Gerenciamento de alunos</h3>
+                <div class="task-list">
+                    <article class="task-row">
+                        <span class="task-icon" aria-hidden="true">
+                            <svg viewBox="0 0 28 28" fill="none">
+                                <circle cx="11" cy="8" r="4" />
+                                <path d="M3 23v-2a8 8 0 0 1 16 0v2M22 9v8m-4-4h8" />
+                            </svg>
+                        </span>
+                        <div class="task-copy">
+                            <h3>Cadastrar novo aluno</h3>
+                            <p>Adicione um aluno e comece o acompanhamento na academia.</p>
+                        </div>
+                        <a class="task-button" href="{% url 'cadastrar_aluno' %}">Cadastrar aluno</a>
+                    </article>
 
-            <p>
-                <a href="{% url 'cadastrar_aluno' %}">
-                    Cadastrar aluno
-                </a>
-            </p>
-
-            <p>
-                <a href="{% url 'listar_alunos' %}">
-                    Consultar alunos cadastrados
-                </a>
-            </p>
-        </section>
-    </main>
-</body>
+                    <article class="task-row">
+                        <span class="task-icon" aria-hidden="true">
+                            <svg viewBox="0 0 28 28" fill="none">
+                                <circle cx="10" cy="8" r="4" />
+                                <path d="M2 23v-2a8 8 0 0 1 14-5M19 15h7m-7 5h7m-7 5h5" />
+                            </svg>
+                        </span>
+                        <div class="task-copy">
+                            <h3>Alunos cadastrados</h3>
+                            <p>Acesse a lista e consulte os alunos já registrados.</p>
+                        </div>
+                        <a class="task-button task-button--secondary" href="{% url 'listar_alunos' %}">Acessar alunos</a>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </body>
 </html>

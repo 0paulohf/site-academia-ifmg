@@ -1,35 +1,138 @@
-
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastrar aluno - Academia IFMG</title>
-</head>
-<body>
-    <header>
-        <h1>Academia IFMG</h1>
-        <p>Cadastro de alunos</p>
-    </header>
-
-    <main>
-        <h2>Cadastrar novo aluno</h2>
-
-        <form method="POST">
-            {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <button type="submit">
-                Cadastrar aluno
-            </button>
-        </form>
-
-        <p>
-            <a href="{% url 'painel_instrutor' %}">
-                Voltar ao painel
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Cadastrar aluno - Academia IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/cadastroAluno.css' %}" />
+        <script src="{% static 'js/demoStorage.js' %}" defer></script>
+        <script src="{% static 'js/cadastroAluno.js' %}" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a
+                class="brand"
+                href="{% url 'painel_instrutor' %}"
+                aria-label="Academia, IFMG Campus Bambuí — área do professor"
+            >
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
             </a>
-        </p>
-    </main>
-</body>
+            <span class="header-note">Painel do professor</span>
+        </header>
+
+        <main class="registration-shell" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'painel_instrutor' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                <span>Voltar</span>
+            </a>
+
+            <header class="page-intro">
+                <h1>Cadastrar aluno</h1>
+                <p>Informe os dados completos do aluno.</p>
+            </header>
+
+            <section class="registration-panel" aria-labelledby="registration-title">
+                <h2 id="registration-title">Dados do aluno</h2>
+                <p class="form-intro">Todos os campos são obrigatórios.</p>
+
+                <form id="student-form" method="post" autocomplete="off">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="field-error" role="alert">{{ form.non_field_errors|join:", " }}</div>
+                    {% endif %}
+                    <div class="student-fields">
+                        <div class="field">
+                            <label for="{{ form.first_name.id_for_label }}">Primeiro nome <span aria-hidden="true">*</span></label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <p class="field-error" role="alert">{{ form.first_name.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.last_name.id_for_label }}">Sobrenome <span aria-hidden="true">*</span></label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <p class="field-error" role="alert">{{ form.last_name.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.idade.id_for_label }}">Idade <span aria-hidden="true">*</span></label>
+                            {{ form.idade }}
+                            {% if form.idade.errors %}
+                                <p class="field-error" role="alert">{{ form.idade.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.sexo.id_for_label }}">Sexo <span aria-hidden="true">*</span></label>
+                            {{ form.sexo }}
+                            {% if form.sexo.errors %}
+                                <p class="field-error" role="alert">{{ form.sexo.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.peso_corporal.id_for_label }}">Peso (kg) <span aria-hidden="true">*</span></label>
+                            {{ form.peso_corporal }}
+                            {% if form.peso_corporal.errors %}
+                                <p class="field-error" role="alert">{{ form.peso_corporal.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.altura.id_for_label }}">Altura (m) <span aria-hidden="true">*</span></label>
+                            {{ form.altura }}
+                            {% if form.altura.errors %}
+                                <p class="field-error" role="alert">{{ form.altura.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field field--wide">
+                            <label for="{{ form.email.id_for_label }}">E-mail <span aria-hidden="true">*</span></label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <p class="field-error" role="alert">{{ form.email.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.identificador.id_for_label }}">Matrícula <span aria-hidden="true">*</span></label>
+                            {{ form.identificador }}
+                            {% if form.identificador.errors %}
+                                <p class="field-error" role="alert">{{ form.identificador.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field">
+                            <label for="{{ form.password1.id_for_label }}">Senha <span aria-hidden="true">*</span></label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <p class="field-error" role="alert">{{ form.password1.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="field field--wide">
+                            <label for="{{ form.password2.id_for_label }}">Confirme a senha <span aria-hidden="true">*</span></label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <p class="field-error" role="alert">{{ form.password2.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="submit-button" id="register-student" type="submit">Cadastrar aluno</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </body>
 </html>

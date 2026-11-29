@@ -1,30 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Academia - IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/login.css' %}" />
+    </head>
+    <body>
+        <header class="site-header">
+            <div class="brand" aria-label="Academia, IFMG Campus Bambuí">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </div>
+            <span class="header-note">Acesso</span>
+        </header>
 
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Academia IFMG</title>
-</head>
-<body>
-    <h1>Academia IFMG</h1>
+        <main class="app-shell">
+            <div class="page-intro">
+                <div>
+                    <h1>Academia do campus</h1>
+                    <p>Entre com seus dados institucionais para continuar.</p>
+                </div>
+            </div>
 
-    <h2>Entrar</h2>
-
-    <form method="post">
-        {% csrf_token %}
-
-        <label for="id_username">Identificador:</label>
-        <input type="text" name="username" id="id_username" required>
-
-        <label for="id_password">Senha:</label>
-        <input type="password" name="password" id="id_password" required>
-
-        <button type="submit">Entrar</button>
-    </form>
-
-    {% if form.errors %}
-        <p>Identificador ou senha incorretos.</p>
-    {% endif %}
-</body>
+            <section class="login-layout layout--route">
+                <div class="route-story">
+                    <div class="wayfinding-track wayfinding-track--vertical" aria-hidden="true">
+                        <span class="track-stop track-stop--start"></span>
+                        <span class="track-stop track-stop--middle"></span>
+                        <span class="track-stop track-stop--end"></span>
+                    </div>
+                    <div class="route-copy">
+                        <h2>Acesso à academia</h2>
+                        <p>Uma entrada simples para a rotina esportiva do campus.</p>
+                    </div>
+                </div>
+                <form class="login-form" aria-label="Entrar na academia" method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <h3>Entrar</h3>
+                    <p class="form-intro">Informe seus dados institucionais.</p>
+                    {% if form.non_field_errors %}
+                        <div class="form-status" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="field">
+                        <label for="id_username">Número da matrícula</label>
+                        <input
+                            id="id_username"
+                            name="username"
+                            type="text"
+                            inputmode="numeric"
+                            placeholder="Digite sua matrícula"
+                            required
+                        />
+                    </div>
+                    <div class="field">
+                        <label for="id_password">Senha</label>
+                        <input id="id_password" name="password" type="password" placeholder="Digite sua senha" required />
+                    </div>
+                    <button class="submit-button" type="submit">Acessar</button>
+                </form>
+            </section>
+        </main>
+    </body>
 </html>

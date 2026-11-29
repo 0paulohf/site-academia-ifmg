@@ -1,65 +1,116 @@
-
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alunos cadastrados - Academia IFMG</title>
-</head>
-<body>
-    <header>
-        <h1>Academia IFMG</h1>
-        <p>Gerenciamento de alunos</p>
-    </header>
-
-    <main>
-        <h2>Alunos cadastrados</h2>
-
-        <p>Total de alunos: {{ total_alunos }}</p>
-
-        <p>
-            <a href="{% url 'cadastrar_aluno' %}">
-                Cadastrar novo aluno
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Alunos cadastrados - Academia IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/acessoAluno.css' %}" />
+        <script src="{% static 'js/acessoAluno.js' %}" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a
+                class="brand"
+                href="{% url 'painel_instrutor' %}"
+                aria-label="Academia, IFMG Campus Bambuí — painel do professor"
+            >
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
             </a>
-        </p>
+            <span class="header-note">Painel do professor</span>
+        </header>
 
-        {% if alunos %}
-            <table border="1" cellpadding="8">
-                <thead>
-                    <tr>
-                        <th>Identificador</th>
-                        <th>Nome</th>
-                        <th>E-mail</th>
-                        <th>Idade</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
+        <main class="directory-shell" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'painel_instrutor' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                <span>Voltar para a área do professor</span>
+            </a>
 
-                <tbody>
-                    {% for aluno in alunos %}
-                        <tr>
-                            <td>{{ aluno.identificador }}</td>
-                            <td>{{ aluno.first_name }} {{ aluno.last_name }}</td>
-                            <td>{{ aluno.email }}</td>
-                            <td>{{ aluno.idade|default:"Não informada" }}</td>
-                            <td>
-                                <a href="{% url 'detalhar_aluno' aluno.id %}">
-                                    Ver detalhes
+            <header class="page-intro">
+                <div>
+                    <h1>Alunos cadastrados</h1>
+                    <p>{{ total_alunos }} aluno{{ total_alunos|pluralize }} cadastrado{{ total_alunos|pluralize }}.</p>
+                </div>
+                <a class="primary-button" href="{% url 'cadastrar_aluno' %}">Cadastrar aluno</a>
+            </header>
+
+            <label class="search-field">
+                <span class="visually-hidden">Buscar aluno por nome ou matrícula</span>
+                <input
+                    type="search"
+                    id="student-search"
+                    placeholder="Buscar por nome ou matrícula"
+                    aria-describedby="search-status"
+                    {%
+                    if
+                    not
+                    alunos
+                    %}disabled{%
+                    endif
+                    %}
+                />
+            </label>
+            <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+
+            <div class="student-workspace">
+                <section class="workspace-pane" aria-labelledby="student-list-title">
+                    <h2 class="pane-heading" id="student-list-title">Lista de alunos</h2>
+                    <div id="student-list" aria-live="polite" {% if not alunos %}class="pane-empty" {% endif %}>
+                        {% if alunos %}
+                        <ul class="student-results">
+                            {% for aluno in alunos %}
+                            <li
+                                class="student-result"
+                                data-student
+                                data-search="{{ aluno.first_name }} {{ aluno.last_name }} {{ aluno.identificador }}"
+                            >
+                                <a class="student-result__link" href="{% url 'detalhar_aluno' aluno.id %}">
+                                    <strong>{{ aluno.get_full_name|default:aluno.identificador }}</strong>
+                                    <span>Matrícula {{ aluno.identificador }}</span>
                                 </a>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>Nenhum aluno cadastrado.</p>
-        {% endif %}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        <div class="empty-state" id="no-search-results" hidden>
+                            <h3>Nenhum resultado</h3>
+                            <p>Tente buscar por outro nome ou matrícula.</p>
+                        </div>
+                        {% else %}
+                        <div class="empty-state">
+                            <span class="empty-state__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                                </svg>
+                            </span>
+                            <h3>Nenhum aluno cadastrado</h3>
+                            <p>Cadastre um aluno para iniciar a criação de fichas de treino.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
 
-        <p>
-            <a href="{% url 'painel_instrutor' %}">
-                Voltar ao painel
-            </a>
-        </p>
-    </main>
-</body>
+                <section
+                    class="workspace-pane workspace-pane--profile"
+                    aria-labelledby="student-profile-title"
+                    aria-describedby="profile-status"
+                >
+                    <div class="empty-state">
+                        <span class="empty-state__icon empty-state__icon--large" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="8" r="3.2" />
+                                <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+                            </svg>
+                        </span>
+                        <h2 id="student-profile-title">Perfil do aluno</h2>
+                        <p id="profile-status">Selecione um aluno na lista para acessar seu perfil.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </body>
 </html>
