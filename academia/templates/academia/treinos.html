@@ -50,21 +50,40 @@
                     {% for workout in workouts %}
                     <li class="workout-card">
                         <div class="workout-card__details">
-                            <h2>{{ workout.title }}</h2>
+                            <h2>{{ workout.titulo }}</h2>
                             <p class="workout-card__last-execution">
                                 <span>Última execução</span>
                                 <strong>{{ workout.last_executed|default:"Ainda não registrado" }}</strong>
                             </p>
                         </div>
                         <div class="workout-card__actions" role="group" aria-label="Ações do treino">
-                            <button
-                                class="workout-action workout-action--primary"
-                                type="button"
-                                disabled
-                                aria-label="Ver treino, indisponível nesta versão"
-                            >
-                                Ver treino
-                            </button>
+                            
+                            <details>
+                                <summary class="workout-action workout-action--primary">Ver treino</summary>
+
+                                <p><strong>Objetivo:</strong> {{ workout.objetivo }}</p>
+                                <p><strong>Divisão:</strong> {{ workout.divisao }}</p>
+
+                                {% if workout.orientacoes %}
+                                    <p><strong>Orientações gerais:</strong> {{ workout.orientacoes }}</p>
+                                {% endif %}
+
+                                <!-- Cada ficha mostra os exercícios que o professor salvou nela. -->
+                                <ol>
+                                    {% for exercicio in workout.exercicios.all %}
+                                        <li>
+                                            <strong>{{ exercicio.nome }}</strong><br>
+                                            Séries: {{ exercicio.series }} · Repetições: {{ exercicio.repeticoes }}
+                                            {% if exercicio.carga %} · Carga: {{ exercicio.carga }} kg{% endif %}
+                                            {% if exercicio.intervalo %} · Intervalo: {{ exercicio.intervalo }} s{% endif %}
+                                            {% if exercicio.orientacao %}<br>{{ exercicio.orientacao }}{% endif %}
+                                        </li>
+                                    {% empty %}
+                                        <li>Esta ficha ainda não tem exercícios cadastrados.</li>
+                                    {% endfor %}
+                                </ol>
+                            </details>
+
                             <button
                                 class="workout-action"
                                 type="button"

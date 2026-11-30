@@ -29,6 +29,9 @@ function addExercise() {
     const index = exerciseList.children.length + 1;
 
     exercise.querySelectorAll("[data-field]").forEach((control) => {
+
+         // Agrupa os valores de cada campo na ordem dos exercícios da ficha.
+        control.name = `exercicio_${control.dataset.field}`;
         const controlId = `exercise-${index}-${control.dataset.field}`;
         control.id = controlId;
         control.closest(".field").querySelector("label").htmlFor = controlId;
@@ -62,16 +65,9 @@ if (workoutForm && workoutStatus && exerciseList && exerciseTemplate && addExerc
     });
 
     workoutForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        workoutStatus.hidden = true;
-        workoutStatus.textContent = "";
-
+        // Bloqueia o envio se houver algum campo inválido.
         if (!workoutForm.reportValidity()) {
-            return;
+            event.preventDefault();
         }
-
-        workoutStatus.dataset.state = "notice";
-        workoutStatus.textContent = "Ficha validada. O salvamento ainda não está disponível.";
-        workoutStatus.hidden = false;
     });
 }

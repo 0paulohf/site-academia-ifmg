@@ -6,12 +6,13 @@ from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 
+
 from .forms import (
     CadastroAlunoForm,
     RegistroEvolucaoForm,
 )
-from .models import Usuario, RegistroEvolucao
-
+from .models import Usuario, RegistroEvolucao, Exercicio
+from .forms import FichaTreinoForm, ExercicioTreinoForm
 
 class LoginPorPerfilView(LoginView):
     template_name = 'academia/login.html'
@@ -45,7 +46,8 @@ def listar_treinos(request):
         raise PermissionDenied
 
     return render(request, 'academia/treinos.html', {
-        'workouts': []
+        # Busca as fichas do aluno logado e os exercícios de cada uma.
+        'workouts': request.user.fichas_treino.prefetch_related('exercicios').order_by('-criada_em'),
     })
 
 
@@ -137,15 +139,66 @@ def criar_ficha_treino(request, aluno_id):
     if request.user.perfil != 'instrutor':
         raise PermissionDenied
 
-    aluno = get_object_or_404(
-        Usuario,
-        id=aluno_id,
-        perfil='aluno'
-    )
+    aluno = get_object_or_404(Usuario, id=aluno_id, perfil='aluno')
+    erros = []
+
+    if request.method == 'POST':
+        dados = request.POST.copy()
+
+        # A divisão personalizada vem do campo exibido ao escolher "Outra".
+        if dados.get('divisao') == 'Outra':
+            dados['divisao'] = dados.get('divisao_personalizada', '').strip()
+
+        form_ficha = FichaTreinoForm(dados)
+        if not form_ficha.is_valid():
+            for campo, mensagens in form_ficha.errors.items():
+                erros.append(f'Ficha — {campo}: {" ".join(mensagens)}')
+
+        # Cada campo tem uma lista com um valor por exercício, na ordem da tela.
+        campos = ('nome', 'series', 'repeticoes', 'carga', 'intervalo', 'orientacao')
+        colunas = {
+            campo: dados.getlist(f'exercicio_{campo}')
+            for campo in campos
+        }
+        quantidade = len(colunas['nome'])
+        formularios = []
+
+        if not 1 <= quantidade <= 20:
+            erros.append('Informe entre 1 e 20 exercícios.')
+        elif any(len(valores) != quantidade for valores in colunas.values()):
+            erros.append('Os campos dos exercícios chegaram incompletos.')
+        else:
+            for indice in range(quantidade):
+                linha = {campo: valores[indice] for campo, valores in colunas.items()}
+                form_exercicio = ExercicioTreinoForm(linha)
+
+                if form_exercicio.is_valid():
+                    formularios.append(form_exercicio)
+                else:
+                    for campo, mensagens in form_exercicio.errors.items():
+                        erros.append(
+                            f'Exercício {indice + 1} — {campo}: {" ".join(mensagens)}'
+                        )
+
+        if not erros:
+            # A ficha e todos os exercícios são gravados na mesma transação.
+            with transaction.atomic():
+                ficha = form_ficha.save(commit=False)
+                ficha.aluno = aluno
+                ficha.criada_por = request.user
+                ficha.save()
+
+                for formulario in formularios:
+                    exercicio = formulario.save(commit=False)
+                    exercicio.ficha = ficha
+                    exercicio.save()
+
+            return redirect('detalhar_aluno', aluno_id=aluno.id)
 
     return render(request, 'academia/criarTreino.html', {
         'aluno': aluno,
-        'save_not_ready': request.method == 'POST',
+        'nomes_exercicios': Exercicio.objects.order_by('nome').values_list('nome', flat=True),
+        'erros': erros,
     })
 
 
