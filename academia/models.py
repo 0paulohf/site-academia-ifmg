@@ -151,3 +151,34 @@ class ExercicioTreino(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+# Catálogo de exercícios disponíveis para montar as fichas de treino.
+class Exercicio(models.Model):
+    # Cada variação tem seu próprio ID, como rosca com barra e rosca com halteres.
+    id = models.AutoField(primary_key=True)
+
+    # Nome usado na busca. O unique impede o cadastro de nomes repetidos.
+    nome = models.CharField(max_length=100, unique=True)
+
+    # A descrição é opcional e pode ser preenchida depois.
+    descricao = models.TextField(blank=True, null=True)
+
+    # O arquivo fica na pasta de mídia. O banco guarda o caminho até ele.
+    video_caminho = models.CharField(max_length=255, blank=True, null=True)
+
+    # Permite buscar exercícios por grupo muscular, como bíceps ou quadríceps.
+    grupo_muscular_principal = models.CharField(
+        max_length=80, blank=True, null=True
+    )
+
+    class Meta:
+        # A tabela foi criada pelo script SQL, que cuida da sua estrutura.
+        managed = False
+
+        # Nome do esquema e da tabela que o Django deve acessar no PostgreSQL.
+        db_table = '"academia_modelo"."exercicio"'
+
+    def __str__(self):
+        # Mostra o nome do exercício ao usar print() no shell.
+        return self.nome

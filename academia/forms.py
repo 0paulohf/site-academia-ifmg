@@ -88,45 +88,26 @@ class FichaTreinoForm(forms.ModelForm):
             'orientacoes': 'Orientações gerais',
         }
 
-
 class ExercicioTreinoForm(forms.ModelForm):
-    series = forms.IntegerField(min_value=1, required=False)
+    # Limites usados na tela de criação da ficha.
+    series = forms.IntegerField(label='Séries', min_value=1, max_value=30)
+    intervalo = forms.IntegerField(
+        label='Intervalo (segundos)',
+        min_value=0,
+        max_value=3600
+    )
 
     class Meta:
         model = ExercicioTreino
-        fields = (
-            'nome',
-            'series',
-            'repeticoes',
-            'carga',
-            'intervalo',
-            'orientacao',
-        )
+        fields = ('nome', 'series', 'repeticoes', 'carga', 'intervalo', 'orientacao')
         labels = {
-            'nome': 'Exercício',
-            'series': 'Séries',
+            'nome': 'Nome do exercício',
             'repeticoes': 'Repetições',
-            'carga': 'Carga',
-            'intervalo': 'Intervalo',
-            'orientacao': 'Orientação',
+            'carga': 'Carga prevista',
+            'orientacao': 'Orientação de execução',
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['nome'].required = False
-        self.fields['series'].required = False
-        self.fields['repeticoes'].required = False
 
-    def clean(self):
-        cleaned_data = super().clean()
-        if not any(cleaned_data.get(field) for field in ('nome', 'series', 'repeticoes')):
-            return cleaned_data
-
-        for field in ('nome', 'series', 'repeticoes'):
-            if not cleaned_data.get(field):
-                self.add_error(field, 'Preencha este campo para adicionar o exercício.')
-
-        return cleaned_data
 
 
 FichaTreinoExercicioFormSet = inlineformset_factory(
@@ -139,3 +120,5 @@ FichaTreinoExercicioFormSet = inlineformset_factory(
     max_num=20,
     validate_max=True
 )
+
+

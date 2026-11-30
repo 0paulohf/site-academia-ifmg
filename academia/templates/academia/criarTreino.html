@@ -32,10 +32,15 @@
                 </p>
             </header>
 
-            {% if save_not_ready %}
-                <p class="form-status" role="status">
-                    O salvamento da ficha ainda não está disponível. Os dados não foram armazenados.
-                </p>
+            {% if erros %}
+                <div class="form-status" role="alert">
+                    <p>Confira os campos abaixo:</p>
+                    <ul>
+                        {% for erro in erros %}
+                            <li>{{ erro }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
             {% endif %}
 
             <form id="workout-form" method="post">
@@ -78,7 +83,7 @@
                         </div>
                         <div class="field field--wide" id="custom-division-field" hidden>
                             <label for="custom-division">Nome da divisão <span aria-hidden="true">*</span></label>
-                            <input id="custom-division" type="text" maxlength="60" placeholder="Informe a divisão" />
+                            <input id="custom-division" name="divisao_personalizada" type="text" maxlength="60" placeholder="Informe a divisão" />
                         </div>
                         <div class="field field--wide">
                             <label for="workout-notes">Orientações gerais</label>
@@ -102,6 +107,15 @@
                     <button class="secondary-button" id="add-exercise" type="button">Adicionar exercício</button>
                 </fieldset>
 
+
+                <!-- Sugestões de exercícios cadastrados no banco. -->
+                <datalist id="catalogo-exercicios">
+                    {% for nome in nomes_exercicios %}
+                        <option value="{{ nome }}"></option>
+                    {% endfor %}
+                </datalist> 
+
+
                 <template id="exercise-template">
                     <article class="exercise-row">
                         <header class="exercise-row__heading">
@@ -113,6 +127,7 @@
                                 <label>Nome do exercício <span aria-hidden="true">*</span></label>
                                 <input
                                     data-field="nome"
+                                    list="catalogo-exercicios"
                                     type="text"
                                     maxlength="100"
                                     required
@@ -178,12 +193,10 @@
                 </template>
 
                 <p class="form-status" id="workout-status" role="status" aria-live="polite" hidden></p>
-                <p class="prototype-note">
-                    Protótipo: você pode preencher e validar a ficha, mas ela ainda não será salva.
-                </p>
+
                 <div class="form-actions">
                     <a class="cancel-link" id="cancel-workout" href="{% url 'detalhar_aluno' aluno.id %}">Cancelar</a>
-                    <button class="submit-button" type="submit">Validar ficha</button>
+                    <button class="submit-button" type="submit">Salvar ficha</button>
                 </div>
             </form>
         </main>
