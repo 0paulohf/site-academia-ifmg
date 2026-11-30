@@ -1,0 +1,20 @@
+Como entrar?
+
+SENHA de TODOS os usurio: " 12345678 "
+
+Identificador dos usurios:
+
+Instrutores: PROF001 
+             PROF002
+
+Alunos: ALU001
+        ALU002
+        ALU003
+        ALU004
+        ALU005
+        ALU006
+        ALU007
+        ALU008
+        ALU009
+        ALU010
+
