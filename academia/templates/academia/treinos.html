@@ -58,9 +58,25 @@
                             </p>
                         </div>
                         <div class="workout-card__actions" role="group" aria-label="Ações do treino">
-                            
-                            <details>
-                                <summary class="workout-action workout-action--primary">Ver treino</summary>
+
+                            <!-- Cada botão abre a janela da sua própria ficha. -->
+                            <button type="button"
+                                    class="workout-action workout-action--primary"
+                                    aria-haspopup="dialog"
+                                    onclick="document.getElementById('treino-{{ workout.pk }}').showModal()">
+                                Ver treino
+                            </button>
+
+                            <dialog id="treino-{{ workout.pk }}"
+                                    class="treino-dialogo"
+                                    aria-labelledby="titulo-treino-{{ workout.pk }}">
+                                <div class="treino-dialogo__topo">
+                                    <h2 id="titulo-treino-{{ workout.pk }}">{{ workout.titulo }}</h2>
+
+                                    <form method="dialog">
+                                        <button type="submit" class="workout-action">Fechar</button>
+                                    </form>
+                                </div>
 
                                 <p><strong>Objetivo:</strong> {{ workout.objetivo }}</p>
                                 <p><strong>Divisão:</strong> {{ workout.divisao }}</p>
@@ -78,12 +94,23 @@
                                             {% if exercicio.carga %} · Carga: {{ exercicio.carga }} kg{% endif %}
                                             {% if exercicio.intervalo %} · Intervalo: {{ exercicio.intervalo }} s{% endif %}
                                             {% if exercicio.orientacao %}<br>{{ exercicio.orientacao }}{% endif %}
+                                            {% if exercicio.video_caminho %}
+                                                <video class="treino-dialogo__video"
+                                                    controls
+                                                    playsinline
+                                                    preload="metadata"
+                                                    aria-label="Demonstração de {{ exercicio.nome }}">
+                                                    <source src="{% get_media_prefix %}{{ exercicio.video_caminho|urlencode }}">
+                                                </video>
+                                            {% else %}
+                                                <p class="treino-dialogo__aviso">Vídeo ainda não cadastrado.</p>
+                                            {% endif %}
                                         </li>
                                     {% empty %}
                                         <li>Esta ficha ainda não tem exercícios cadastrados.</li>
                                     {% endfor %}
                                 </ol>
-                            </details>
+                            </dialog>
 
                             <button
                                 class="workout-action"
@@ -108,5 +135,13 @@
                 {% endif %}
             </section>
         </main>
+        <script>
+            // Pausa os vídeos quando o aluno fecha a ficha, inclusive com Esc.
+            document.querySelectorAll(".treino-dialogo").forEach((dialogo) => {
+                dialogo.addEventListener("close", () => {
+                    dialogo.querySelectorAll("video").forEach((video) => video.pause());
+                });
+            });
+        </script>
     </body>
 </html>

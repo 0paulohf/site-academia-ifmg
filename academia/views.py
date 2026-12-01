@@ -5,14 +5,15 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
-
+from .models import Usuario, RegistroEvolucao, Exercicio, ExercicioTreino
+from .forms import FichaTreinoForm, ExercicioTreinoForm
+from django.db.models import OuterRef, Prefetch, Subquery
 
 from .forms import (
     CadastroAlunoForm,
     RegistroEvolucaoForm,
 )
-from .models import Usuario, RegistroEvolucao, Exercicio
-from .forms import FichaTreinoForm, ExercicioTreinoForm
+
 
 class LoginPorPerfilView(LoginView):
     template_name = 'academia/login.html'
@@ -37,7 +38,23 @@ def painel_aluno(request):
     if request.user.perfil != 'aluno':
         raise PermissionDenied
 
-    return render(request, 'academia/dashboard_aluno.html')
+    # A semana aparece no painel de domingo a sábado.
+    nomes_dos_dias = (
+        'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira',
+        'Quinta-feira', 'Sexta-feira', 'Sábado',
+    )
+
+    dias_semana = []
+    for nome in nomes_dos_dias:
+        dias_semana.append({
+            'nome': nome,
+            'letra': nome[0],
+            'presente': False,  # Até ligar o painel aos registros de presença.
+        })
+
+    return render(request, 'academia/dashboard_aluno.html', {
+        'dias_semana': dias_semana,
+    })
 
 
 @login_required
@@ -45,10 +62,21 @@ def listar_treinos(request):
     if request.user.perfil != 'aluno':
         raise PermissionDenied
 
-    return render(request, 'academia/treinos.html', {
-        # Busca as fichas do aluno logado e os exercícios de cada uma.
-        'workouts': request.user.fichas_treino.prefetch_related('exercicios').order_by('-criada_em'),
-    })
+    # As fichas atuais identificam o exercício pelo nome salvo pelo professor.
+    video_do_catalogo = Exercicio.objects.filter(
+        nome__iexact=OuterRef('nome')
+    ).order_by('id').values('video_caminho')[:1]
+
+    exercicios_com_video = ExercicioTreino.objects.annotate(
+        video_caminho=Subquery(video_do_catalogo)
+    )
+
+    # Carrega somente as fichas do aluno conectado.
+    fichas = request.user.fichas_treino.prefetch_related(
+        Prefetch('exercicios', queryset=exercicios_com_video)
+    ).order_by('-criada_em')
+
+    return render(request, 'academia/treinos.html', {'workouts': fichas})
 
 
 @login_required
