@@ -2,8 +2,14 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
-from .models import Usuario
+from .models import Usuario, FichaTreino, ExercicioTreino
 
+
+# Registra as fichas de treino no painel e aplica a configuração abaixo
+admin.site.register(FichaTreino)
+
+
+admin.site.register(ExercicioTreino) # Usa a tela padrão do Django para gerenciar os exercícios das fichas.
 
 class UsuarioCreationForm(UserCreationForm):
     class Meta:

@@ -364,6 +364,26 @@ body {
     outline-offset: 3px;
 }
 
+/* Destaca a saudação no topo do painel com o verde da academia. */
+.boas-vindas {
+    grid-column: 1 / -1;
+    padding: 1.25rem 1.5rem;
+    background: #eff7f2;
+    border-left: 4px solid #155a45;
+    border-radius: 12px;
+}
+
+.boas-vindas h1 {
+    margin: 0;
+    color: #155a45;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.boas-vindas p {
+    margin: 0.35rem 0 0;
+    color: #40574e;
+}
+
 @media (max-width: 850px) {
     .site-header {
         padding: 0 24px;

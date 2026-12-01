@@ -7,6 +7,7 @@
         <meta name="theme-color" content="#155a45" />
         <title>Início - Academia IFMG Campus Bambuí</title>
         <link rel="stylesheet" href="{% static 'css/pagina_inicio.css' %}" />
+        <link rel="icon" href="{% static 'img/favicon.png' %}">
     </head>
     <body>
         <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -33,14 +34,49 @@
             </div>
 
             <div class="dashboard-grid">
-                <section class="frequency-panel" aria-labelledby="frequency-title">
-                    <div class="section-heading">
-                        <div>
-                            <p id="frequency-help">Identificador: {{ request.user.identificador }}</p>
-                            <p>Nome: {{ request.user.first_name }} {{ request.user.last_name }}</p>
-                        </div>
+                
+               <!-- Saudação personalizada para quem entrou no painel -->
+                <section class="boas-vindas" aria-labelledby="titulo-boas-vindas">
+                    <div class="boas-vindas__texto">
+                        <h1 id="titulo-boas-vindas">
+                            Boas-vindas{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}!
+                        </h1>
+                        <p>O que vamos fazer hoje?</p>
                     </div>
                 </section>
+                
+                <!-- Presença do aluno na semana atual, de domingo a sábado. -->
+                <section class="presenca-semanal" aria-labelledby="titulo-presenca">
+                    <img class="presenca-semanal__mascote"
+                        src="{% static 'img/capivara-treino.gif' %}"
+                        width="80" height="80" alt="">
+
+                    <div class="presenca-semanal__conteudo">
+                        <h2 id="titulo-presenca">Minha frequência</h2>
+
+                        <ol class="presenca-semanal__dias">
+                            {% for dia in dias_semana %}
+                                <li class="presenca-dia{% if dia.presente %} presenca-dia--presente{% endif %}"
+                                    {% if dia.hoje %}aria-current="date"{% endif %}>
+                                    <span aria-hidden="true">{{ dia.letra }}</span>
+                                   
+                                    <span class="presenca-dia__descricao">
+                                        {{ dia.nome }}{% if dia.hoje %}, hoje{% endif %},
+                                        {% if dia.presente %}presença registrada{% else %}sem registro{% endif %}
+                                    </span>
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        <!-- Abre a página onde o aluno escolhe o treino do dia. -->
+                        <form class="presenca-semanal__acao" method="get" action="{% url 'treinos' %}">
+                            <button class="presenca-semanal__botao" type="submit">
+                                Começar treino <span aria-hidden="true">→</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+
 
                 <section class="access-panel" aria-labelledby="access-title">
                     <h2 id="access-title">Acessos</h2>
