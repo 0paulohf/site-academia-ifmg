@@ -1,0 +1,10 @@
+Resumo — Área do aluno da Academia IFMG
+O aluno já consegue abrir a ficha, iniciar o treino, ajustar a carga dos exercícios e finalizar a sessão. O fluxo também registra a frequência e atualiza a data da última execução.
+- Ver treino: abre uma página própria da ficha, com séries, repetições, cargas e vídeos. O Django verifica se a ficha pertence ao aluno logado.
+- Iniciar treino: cria uma sessão e registra uma presença por aluno por dia. O cronômetro usa o horário de início salvo no banco e continua contando após atualizar a página.
+- Minha frequência: mantém as letras de domingo a sábado e pinta de verde os dias com presença registrada.
+- Salvar carga: atualiza a carga na própria ficha e guarda no histórico o valor anterior, o novo, o exercício, a sessão e o horário da alteração.
+- Finalizar treino: registra o horário de fim, salva o esforço percebido Borg CR10 (0 a 10) e o feedback quando preenchidos, e atualiza Última execução no cartão da ficha.
+As migrações criaram academia_sessaotreino, academia_presenca e academia_alteracaocarga. No teste, confirmamos no DBeaver a presença e a mudança de 25 para 27,5 kg, e na lista de treinos a data da sessão concluída.
+
+Fica para depois: o gráfico de evolução da carga por exercício. Os dados das alterações já estão sendo gravados.

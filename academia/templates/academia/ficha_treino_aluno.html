@@ -1,0 +1,151 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ workout.titulo }} - Academia IFMG Campus Bambuí</title>
+    <link rel="stylesheet" href="{% static 'css/treinos.css' %}">
+    <link rel="icon" href="{% static 'img/favicon.png' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'painel_aluno' %}">
+            <span class="brand__name">IFMG</span>
+            <span class="brand__campus">Campus Bambuí / Academia</span>
+        </a>
+        <span class="header-note">Área do aluno</span>
+    </header>
+
+    <main class="app-shell">
+        <a class="back-link" href="{% url 'treinos' %}">Voltar aos treinos</a>
+        <header class="page-intro">
+            <h1>{{ workout.titulo }}</h1>
+            {% if sessao_aberta %}
+                <p><strong>Treino em andamento</strong></p>
+                <p>
+                    Tempo de treino
+                    <span id="cronometro"
+                        data-inicio="{{ sessao_aberta.data_hora_inicio|date:'U' }}">
+                        00:00:00
+                    </span>
+                </p>
+
+                <script>
+                    const cronometro = document.getElementById('cronometro');
+
+                    // O Django envia o horário salvo em segundos. O JavaScript usa milissegundos.
+                    const inicioEmMs = Number(cronometro.dataset.inicio) * 1000;
+
+                    function atualizarCronometro() {
+                        const segundos = Math.max(0, Math.floor((Date.now() - inicioEmMs) / 1000));
+                        const horas = Math.floor(segundos / 3600);
+                        const minutos = Math.floor((segundos % 3600) / 60);
+                        const segundosRestantes = segundos % 60;
+
+                        cronometro.textContent = [horas, minutos, segundosRestantes]
+                            .map((valor) => String(valor).padStart(2, '0'))
+                            .join(':');
+                    }
+
+                    atualizarCronometro();
+                    setInterval(atualizarCronometro, 1000);
+                </script>
+
+                <details>
+                    <summary>Finalizar treino</summary>
+
+                    <form method="post"
+                        action="{% url 'finalizar_treino' workout.pk sessao_aberta.pk %}">
+                        {% csrf_token %}
+
+                        <p>
+                            <label for="esforco-borg">
+                                Esforço percebido (Borg CR10, de 0 a 10)
+                            </label>
+                            <input id="esforco-borg"
+                                name="esforco_borg_cr10"
+                                type="number"
+                                min="0"
+                                max="10"
+                                step="1">
+                        </p>
+
+                        <p>
+                            <label for="feedback-aluno">Feedback sobre o treino</label>
+                            <textarea id="feedback-aluno" name="feedback_aluno" rows="3"></textarea>
+                        </p>
+
+                        <button type="submit" class="workout-action workout-action--primary">
+                            Confirmar finalização
+                        </button>
+                    </form>
+                </details>
+            {% else %}
+                <form method="post" action="{% url 'iniciar_treino' workout.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="workout-action workout-action--primary">
+                        Iniciar treino
+                    </button>
+                </form>
+            {% endif %}
+        </header>
+
+        <p><strong>Objetivo:</strong> {{ workout.objetivo }}</p>
+        <p><strong>Divisão:</strong> {{ workout.divisao }}</p>
+
+        {% if workout.orientacoes %}
+            <p><strong>Orientações gerais:</strong> {{ workout.orientacoes }}</p>
+        {% endif %}
+
+        {% for message in messages %}
+            <p role="status">{{ message }}</p>
+        {% endfor %}
+
+        <!-- A view vai entregar a ficha como "workout", igual ao cartão atual. -->
+        <ol>
+            {% for exercicio in workout.exercicios.all %}
+                <li>
+                    <strong>{{ exercicio.nome }}</strong><br>
+                    Séries: {{ exercicio.series }} · Repetições: {{ exercicio.repeticoes }}
+                    {% if exercicio.carga %} · Carga: {{ exercicio.carga }} kg{% endif %}
+                    {% if exercicio.intervalo %} · Intervalo: {{ exercicio.intervalo }} s{% endif %}
+                    {% if exercicio.orientacao %}<br>{{ exercicio.orientacao }}{% endif %}
+
+                    {% if sessao_aberta %}
+                        <form method="post"
+                            action="{% url 'salvar_carga' workout.pk sessao_aberta.pk exercicio.pk %}">
+                            {% csrf_token %}
+
+                            <label for="carga-{{ exercicio.pk }}">Nova carga (kg)</label>
+                            <input id="carga-{{ exercicio.pk }}"
+                                name="carga"
+                                type="number"
+                                min="0"
+                                max="9999.99"
+                                step="0.01"
+                                required>
+
+                            <button type="submit" class="workout-action">
+                                Salvar carga
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    {% if exercicio.video_caminho %}
+                        <video class="treino-dialogo__video"
+                               controls playsinline preload="metadata"
+                               aria-label="Demonstração de {{ exercicio.nome }}">
+                            <source src="{% get_media_prefix %}{{ exercicio.video_caminho|urlencode }}">
+                        </video>
+                    {% else %}
+                        <p>Vídeo ainda não cadastrado.</p>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <li>Esta ficha ainda não tem exercícios cadastrados.</li>
+            {% endfor %}
+        </ol>
+    </main>
+</body>
+</html>

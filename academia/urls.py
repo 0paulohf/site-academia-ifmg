@@ -14,6 +14,31 @@ urlpatterns = [
         views.listar_treinos,
         name='treinos'
     ),
+
+    path(
+        'treinos/<int:ficha_id>/',
+        views.ficha_treino_aluno,
+        name='ficha_treino_aluno'
+    ),
+
+    path(
+        'treinos/<int:ficha_id>/iniciar/',
+        views.iniciar_treino,
+        name='iniciar_treino',
+    ),
+
+        path(
+        'treinos/<int:ficha_id>/sessoes/<int:sessao_id>/exercicios/<int:exercicio_id>/carga/',
+        views.salvar_carga,
+        name='salvar_carga',
+    ),
+
+    path(
+        'treinos/<int:ficha_id>/sessoes/<int:sessao_id>/finalizar/',
+        views.finalizar_treino,
+        name='finalizar_treino',
+    ),
+
     path(
         'meu-progresso/',
         views.meu_progresso,
@@ -49,4 +74,5 @@ urlpatterns = [
         views.criar_ficha_treino,
         name='criar_ficha_treino'
     ),
+
 ]

@@ -1,14 +1,19 @@
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
-from .models import Usuario, RegistroEvolucao, Exercicio, ExercicioTreino
+from .models import Usuario, RegistroEvolucao, Exercicio, ExercicioTreino, Presenca, SessaoTreino, AlteracaoCarga
 from .forms import FichaTreinoForm, ExercicioTreinoForm
 from django.db.models import OuterRef, Prefetch, Subquery
-
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+from datetime import timedelta
+from decimal import Decimal, InvalidOperation
+from django import forms
+from django.contrib import messages
 from .forms import (
     CadastroAlunoForm,
     RegistroEvolucaoForm,
@@ -38,31 +43,59 @@ def painel_aluno(request):
     if request.user.perfil != 'aluno':
         raise PermissionDenied
 
-    # A semana aparece no painel de domingo a sábado.
+    hoje = timezone.localdate()
+    domingo = hoje - timedelta(days=(hoje.weekday() + 1) % 7)
+    sabado = domingo + timedelta(days=6)
+
+    # Busca de uma vez as presenças do aluno na semana atual.
+    datas_com_presenca = set(
+        Presenca.objects.filter(
+            aluno=request.user,
+            data__range=(domingo, sabado),
+        ).values_list('data', flat=True)
+    )
+
     nomes_dos_dias = (
         'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira',
         'Quinta-feira', 'Sexta-feira', 'Sábado',
     )
 
     dias_semana = []
-    for nome in nomes_dos_dias:
+    for indice, nome in enumerate(nomes_dos_dias):
+        data_do_dia = domingo + timedelta(days=indice)
         dias_semana.append({
             'nome': nome,
             'letra': nome[0],
-            'presente': False,  # Até ligar o painel aos registros de presença.
+            'hoje': data_do_dia == hoje,
+            'presente': data_do_dia in datas_com_presenca,
         })
 
     return render(request, 'academia/dashboard_aluno.html', {
         'dias_semana': dias_semana,
     })
 
-
 @login_required
 def listar_treinos(request):
     if request.user.perfil != 'aluno':
         raise PermissionDenied
 
-    # As fichas atuais identificam o exercício pelo nome salvo pelo professor.
+    ultima_sessao = SessaoTreino.objects.filter(
+        ficha_id=OuterRef('pk'),
+        status=SessaoTreino.Status.CONCLUIDA,
+    ).order_by('-data_hora_fim')
+
+    fichas = request.user.fichas_treino.annotate(
+        last_executed=Subquery(ultima_sessao.values('data_hora_fim')[:1]),
+    ).order_by('-criada_em')
+
+    return render(request, 'academia/treinos.html', {'workouts': fichas})
+
+@login_required
+def ficha_treino_aluno(request, ficha_id):
+    if request.user.perfil != 'aluno':
+        raise PermissionDenied
+
+    # Busca os vídeos do mesmo jeito que a lista atual.
     video_do_catalogo = Exercicio.objects.filter(
         nome__iexact=OuterRef('nome')
     ).order_by('id').values('video_caminho')[:1]
@@ -71,13 +104,141 @@ def listar_treinos(request):
         video_caminho=Subquery(video_do_catalogo)
     )
 
-    # Carrega somente as fichas do aluno conectado.
-    fichas = request.user.fichas_treino.prefetch_related(
+    # Só permite abrir fichas do aluno logado.
+    fichas_do_aluno = request.user.fichas_treino.prefetch_related(
         Prefetch('exercicios', queryset=exercicios_com_video)
-    ).order_by('-criada_em')
+    )
+    ficha = get_object_or_404(fichas_do_aluno, pk=ficha_id)
 
-    return render(request, 'academia/treinos.html', {'workouts': fichas})
+    # Busca a sessão aberta apenas da ficha que o aluno está vendo.
+    sessao_aberta = ficha.sessoes.filter(
+        status=SessaoTreino.Status.EM_ANDAMENTO,
+    ).first()
 
+    return render(
+        request,
+        'academia/ficha_treino_aluno.html',
+        {'workout': ficha, 'sessao_aberta': sessao_aberta},
+    )
+
+
+@login_required
+@require_POST
+def iniciar_treino(request, ficha_id):
+    if request.user.perfil != 'aluno':
+        raise PermissionDenied
+
+    # Só permite iniciar uma ficha do aluno logado.
+    ficha = get_object_or_404(request.user.fichas_treino, pk=ficha_id)
+
+    with transaction.atomic():
+        # Reaproveita a sessão se o treino já estiver em andamento.
+        sessao, criada = SessaoTreino.objects.get_or_create(
+            ficha=ficha,
+            status=SessaoTreino.Status.EM_ANDAMENTO,
+        )
+
+        if criada:
+            inicio_local = timezone.localtime(sessao.data_hora_inicio)
+            Presenca.objects.get_or_create(
+                aluno=request.user,
+                data=inicio_local.date(),
+                defaults={'horario_entrada': inicio_local.time()},
+            )
+
+    return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+
+@login_required
+@require_POST
+def salvar_carga(request, ficha_id, sessao_id, exercicio_id):
+    if request.user.perfil != 'aluno':
+        raise PermissionDenied
+
+    ficha = get_object_or_404(request.user.fichas_treino, pk=ficha_id)
+
+    campo_carga = forms.DecimalField(
+        min_value=Decimal('0'),
+        max_digits=6,
+        decimal_places=2,
+    )
+    try:
+        carga_nova = campo_carga.clean(request.POST.get('carga'))
+    except ValidationError:
+        messages.error(request, 'Informe uma carga de 0 a 9999,99 kg, com até duas casas decimais.')
+        return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+    with transaction.atomic():
+        # Confere a sessão e o exercício antes de escrever no banco.
+        sessao = get_object_or_404(
+            ficha.sessoes.select_for_update(),
+            pk=sessao_id,
+            status=SessaoTreino.Status.EM_ANDAMENTO,
+        )
+        exercicio = get_object_or_404(
+            ficha.exercicios.select_for_update(),
+            pk=exercicio_id,
+        )
+
+        carga_anterior = exercicio.carga
+
+        # Trata 25, 25.0 e 25,00 como a mesma carga.
+        try:
+            carga_igual = Decimal(carga_anterior.strip().replace(',', '.')) == carga_nova
+        except InvalidOperation:
+            carga_igual = False
+
+        if not carga_igual:
+            exercicio.carga = format(carga_nova.normalize(), 'f')
+            exercicio.save(update_fields=['carga'])
+
+            AlteracaoCarga.objects.create(
+                sessao=sessao,
+                exercicio_treino=exercicio,
+                carga_anterior=carga_anterior,
+                carga_nova_kg=carga_nova,
+            )
+
+    if carga_igual:
+        messages.info(request, 'Essa carga já está na ficha.')
+    else:
+        messages.success(request, 'Carga atualizada na ficha.')
+
+    return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+
+@login_required
+@require_POST
+def finalizar_treino(request, ficha_id, sessao_id):
+    if request.user.perfil != 'aluno':
+        raise PermissionDenied
+
+    ficha = get_object_or_404(request.user.fichas_treino, pk=ficha_id)
+
+    campo_borg = forms.IntegerField(required=False, min_value=0, max_value=10)
+    try:
+        esforco = campo_borg.clean(request.POST.get('esforco_borg_cr10'))
+    except ValidationError:
+        messages.error(request, 'Informe um esforço inteiro de 0 a 10.')
+        return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+    # Atualiza somente a sessão aberta desta ficha.
+    sessoes_atualizadas = ficha.sessoes.filter(
+        pk=sessao_id,
+        status=SessaoTreino.Status.EM_ANDAMENTO,
+    ).update(
+        status=SessaoTreino.Status.CONCLUIDA,
+        data_hora_fim=timezone.now(),
+        esforco_borg_cr10=esforco,
+        feedback_aluno=request.POST.get('feedback_aluno', '').strip(),
+    )
+
+    if sessoes_atualizadas:
+        messages.success(request, 'Treino finalizado.')
+    else:
+        messages.info(request, 'Essa sessão já não está em andamento.')
+
+    return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
 
 @login_required
 def meu_progresso(request):
