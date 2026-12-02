@@ -182,3 +182,89 @@ class Exercicio(models.Model):
     def __str__(self):
         # Mostra o nome do exercício ao usar print() no shell.
         return self.nome
+
+class SessaoTreino(models.Model):
+    class Status(models.TextChoices):
+        EM_ANDAMENTO = 'em_andamento', 'Em andamento'
+        CONCLUIDA = 'concluida', 'Concluída'
+        INTERROMPIDA = 'interrompida', 'Interrompida'
+
+    ficha = models.ForeignKey(
+        FichaTreino,
+        on_delete=models.PROTECT,
+        related_name='sessoes',
+    )
+
+    data_hora_inicio = models.DateTimeField(auto_now_add=True)
+    data_hora_fim = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.EM_ANDAMENTO,
+    )
+    esforco_borg_cr10 = models.PositiveSmallIntegerField(null=True, blank=True)
+    feedback_aluno = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            # Permite retomar a sessão aberta sem duplicá-la.
+            models.UniqueConstraint(
+                fields=['ficha'],
+                condition=models.Q(status='em_andamento'),
+                name='uma_sessao_aberta_por_ficha',
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(esforco_borg_cr10__isnull=True)
+                    | models.Q(esforco_borg_cr10__range=(0, 10))
+                ),
+                name='sessao_borg_cr10_entre_0_e_10',
+            ),
+        ]
+
+
+class Presenca(models.Model):
+    aluno = models.ForeignKey(
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name='presencas',
+    )
+    data = models.DateField()
+    horario_entrada = models.TimeField()
+
+    class Meta:
+        constraints = [
+            # Vários treinos no mesmo dia contam como uma presença.
+            models.UniqueConstraint(
+                fields=['aluno', 'data'],
+                name='uma_presenca_por_aluno_por_dia',
+            ),
+        ]
+
+
+class AlteracaoCarga(models.Model):
+    sessao = models.ForeignKey(
+        SessaoTreino,
+        on_delete=models.PROTECT,
+        related_name='alteracoes_carga',
+    )
+    exercicio_treino = models.ForeignKey(
+        ExercicioTreino,
+        on_delete=models.PROTECT,
+        related_name='alteracoes_carga',
+    )
+
+    # Preserva o valor exatamente como estava na ficha, inclusive se estiver vazio.
+    carga_anterior = models.CharField(max_length=30, blank=True)
+
+    # Guarda a nova carga como número em kg para o gráfico futuro.
+    carga_nova_kg = models.DecimalField(max_digits=6, decimal_places=2)
+    alterada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(carga_nova_kg__gte=0),
+                name='alteracao_carga_nova_nao_negativa',
+            ),
+        ]

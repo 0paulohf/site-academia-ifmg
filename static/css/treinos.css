@@ -400,44 +400,6 @@ a {
     }
 }
 
-/* A ficha abre sobre a página e rola por dentro no celular. */
-.treino-dialogo {
-    box-sizing: border-box;
-    width: min(640px, calc(100% - 24px));
-    max-height: 85dvh;
-    padding: clamp(16px, 4vw, 28px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border: 1px solid #cbd4ce;
-    border-radius: 18px;
-    background: #fff;
-    color: #20352e;
-}
-
-.treino-dialogo::backdrop {
-    background: rgb(15 35 28 / 60%);
-}
-
-.treino-dialogo__topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.treino-dialogo__topo h2 {
-    margin: 0;
-    overflow-wrap: anywhere;
-}
-
-.treino-dialogo ol {
-    padding-inline-start: 1.5rem;
-}
-
-.treino-dialogo li + li {
-    margin-top: 20px;
-}
-
 /* Cada gravação usa a largura disponível, inclusive em tela estreita. */
 .treino-dialogo__video {
     display: block;
@@ -446,10 +408,4 @@ a {
     margin-top: 8px;
     border-radius: 10px;
     background: #17241f;
-}
-
-.treino-dialogo__aviso {
-    margin: 6px 0 0;
-    color: #52675c;
-    font-size: 0.875rem;
 }
