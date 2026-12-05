@@ -13,11 +13,17 @@
     <body>
         <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
         <header class="site-header">
-            <a class="brand" href="{% url 'painel_instrutor' %}" aria-label="Voltar ao painel do professor">
+            <a
+                class="brand"
+                href="{% if user.perfil == 'administrador' %}{% url 'painel_administrador' %}{% else %}{% url 'painel_instrutor' %}{% endif %}"
+                aria-label="Voltar ao painel"
+            >
                 <span class="brand__name">IFMG</span>
                 <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
             </a>
-            <span class="header-note">Painel do professor</span>
+            <span class="header-note">
+                {% if user.perfil == 'administrador' %}Painel do administrador{% else %}Painel do professor{% endif %}
+            </span>
         </header>
 
         <main class="directory-shell" id="conteudo" tabindex="-1">
@@ -27,7 +33,9 @@
                     <h1>{{ aluno.get_full_name|default:aluno.identificador }}</h1>
                     <p>Matrícula {{ aluno.identificador }}</p>
                 </div>
-                <a class="primary-button" href="{% url 'criar_ficha_treino' aluno.id %}">Criar ficha de treino</a>
+                {% if user.perfil == 'instrutor' %}
+                    <a class="primary-button" href="{% url 'criar_ficha_treino' aluno.id %}">Criar ficha de treino</a>
+                {% endif %}
             </header>
 
             <section class="profile-summary" aria-labelledby="student-details-title">
@@ -70,27 +78,29 @@
                     {% if ultimo_registro %}<span>em {{ ultimo_registro.data|date:"d/m/Y" }}</span>{% endif %}
                 </p>
 
-                <form class="weight-form" method="post">
-                    {% csrf_token %}
-                    <div class="field">
-                        <label for="{{ form.peso_corporal.id_for_label }}">Registrar novo peso (kg)</label>
-                        {{ form.peso_corporal }}
-                        {% if form.peso_corporal.errors %}
-                            <p class="field-error" role="alert">{{ form.peso_corporal.errors|join:", " }}</p>
+                {% if user.perfil == 'instrutor' %}
+                    <form class="weight-form" method="post">
+                        {% csrf_token %}
+                        <div class="field">
+                            <label for="{{ form.peso_corporal.id_for_label }}">Registrar novo peso (kg)</label>
+                            {{ form.peso_corporal }}
+                            {% if form.peso_corporal.errors %}
+                                <p class="field-error" role="alert">{{ form.peso_corporal.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="field">
+                            <label for="{{ form.observacoes.id_for_label }}">Observações</label>
+                            {{ form.observacoes }}
+                            {% if form.observacoes.errors %}
+                                <p class="field-error" role="alert">{{ form.observacoes.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                        {% if form.non_field_errors %}
+                            <p class="field-error" role="alert">{{ form.non_field_errors|join:", " }}</p>
                         {% endif %}
-                    </div>
-                    <div class="field">
-                        <label for="{{ form.observacoes.id_for_label }}">Observações</label>
-                        {{ form.observacoes }}
-                        {% if form.observacoes.errors %}
-                            <p class="field-error" role="alert">{{ form.observacoes.errors|join:", " }}</p>
-                        {% endif %}
-                    </div>
-                    {% if form.non_field_errors %}
-                        <p class="field-error" role="alert">{{ form.non_field_errors|join:", " }}</p>
-                    {% endif %}
-                    <button class="primary-button" type="submit">Salvar peso</button>
-                </form>
+                        <button class="primary-button" type="submit">Salvar peso</button>
+                    </form>
+                {% endif %}
 
                 <div class="weight-history">
                     <h3>Histórico de peso</h3>

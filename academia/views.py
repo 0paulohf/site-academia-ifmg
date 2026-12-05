@@ -245,7 +245,30 @@ def meu_progresso(request):
     if request.user.perfil != 'aluno':
         raise PermissionDenied
 
-    return render(request, 'academia/meuProgresso.html')
+    historico = RegistroEvolucao.objects.filter(
+        aluno=request.user
+    ).order_by('-data', '-id')
+    ultimo_registro = historico.first()
+
+    if request.method == 'POST':
+        form = RegistroEvolucaoForm(request.POST)
+
+        if form.is_valid():
+            registro = form.save(commit=False)
+            registro.aluno = request.user
+            registro.registrado_por = request.user
+            registro.save()
+            messages.success(request, 'Seu peso foi atualizado.')
+
+            return redirect('meu_progresso')
+    else:
+        form = RegistroEvolucaoForm()
+
+    return render(request, 'academia/meuProgresso.html', {
+        'aluno': request.user,
+        'ultimo_registro': ultimo_registro,
+        'form': form,
+    })
 
 
 @login_required
@@ -266,7 +289,7 @@ def painel_administrador(request):
 
 @login_required
 def listar_alunos(request):
-    if request.user.perfil != 'instrutor':
+    if request.user.perfil not in ('instrutor', 'administrador'):
         raise PermissionDenied
 
     alunos = Usuario.objects.filter(
@@ -281,7 +304,7 @@ def listar_alunos(request):
 
 @login_required
 def detalhar_aluno(request, aluno_id):
-    if request.user.perfil != 'instrutor':
+    if request.user.perfil not in ('instrutor', 'administrador'):
         raise PermissionDenied
 
     aluno = get_object_or_404(
@@ -299,6 +322,9 @@ def detalhar_aluno(request, aluno_id):
     ).order_by('-criada_em')
 
     if request.method == 'POST':
+        if request.user.perfil != 'instrutor':
+            raise PermissionDenied
+
         form = RegistroEvolucaoForm(request.POST)
 
         if form.is_valid():
@@ -393,7 +419,7 @@ def criar_ficha_treino(request, aluno_id):
 
 @login_required
 def cadastrar_aluno(request):
-    if request.user.perfil != 'instrutor':
+    if request.user.perfil not in ('instrutor', 'administrador'):
         raise PermissionDenied
 
     if request.method == 'POST':

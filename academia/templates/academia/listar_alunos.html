@@ -15,21 +15,28 @@
         <header class="site-header">
             <a
                 class="brand"
-                href="{% url 'painel_instrutor' %}"
-                aria-label="Academia, IFMG Campus Bambuí — painel do professor"
+                href="{% if user.perfil == 'administrador' %}{% url 'painel_administrador' %}{% else %}{% url 'painel_instrutor' %}{% endif %}"
+                aria-label="Academia, IFMG Campus Bambuí — painel"
             >
                 <span class="brand__name">IFMG</span>
                 <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
             </a>
-            <span class="header-note">Painel do professor</span>
+            <span class="header-note">
+                {% if user.perfil == 'administrador' %}Painel do administrador{% else %}Painel do professor{% endif %}
+            </span>
         </header>
 
         <main class="directory-shell" id="conteudo" tabindex="-1">
-            <a class="back-link" href="{% url 'painel_instrutor' %}">
+            <a
+                class="back-link"
+                href="{% if user.perfil == 'administrador' %}{% url 'painel_administrador' %}{% else %}{% url 'painel_instrutor' %}{% endif %}"
+            >
                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
                     <path d="M12.5 4.5 7 10l5.5 5.5" />
                 </svg>
-                <span>Voltar para a área do professor</span>
+                <span>
+                    {% if user.perfil == 'administrador' %}Voltar para a área administrativa{% else %}Voltar para a área do professor{% endif %}
+                </span>
             </a>
 
             <header class="page-intro">

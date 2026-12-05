@@ -165,3 +165,128 @@ class DetalharAlunoTests(TestCase):
         self.assertFalse(
             self.aluno.fichas_treino.exists(),
         )
+
+
+class PerfilAlunoTests(TestCase):
+    def setUp(self):
+        self.aluno = Usuario.objects.create_user(
+            identificador='aluno-perfil',
+            password='StudentPass-2026!',
+            perfil='aluno',
+            first_name='Joana',
+            last_name='Pereira',
+            idade=22,
+            sexo='feminino',
+        )
+        self.client.force_login(self.aluno)
+
+    def test_profile_displays_student_details_and_latest_weight(self):
+        RegistroEvolucao.objects.create(
+            aluno=self.aluno,
+            registrado_por=self.aluno,
+            peso_corporal='64.25',
+        )
+
+        response = self.client.get(reverse('meu_progresso'))
+
+        self.assertContains(response, 'Meu perfil')
+        self.assertContains(response, 'Joana Pereira')
+        self.assertContains(response, '22 anos')
+        self.assertContains(response, 'Feminino')
+        self.assertContains(response, '64.25 kg')
+
+    def test_student_can_save_weight_to_evolution_history(self):
+        response = self.client.post(
+            reverse('meu_progresso'),
+            {'peso_corporal': '63.50'},
+        )
+
+        self.assertRedirects(response, reverse('meu_progresso'))
+        registro = RegistroEvolucao.objects.get(aluno=self.aluno)
+        self.assertEqual(registro.peso_corporal, '63.50')
+        self.assertEqual(registro.registrado_por, self.aluno)
+
+    def test_non_student_cannot_access_student_profile(self):
+        professor = Usuario.objects.create_user(
+            identificador='professor-perfil',
+            password='InstructorPass-2026!',
+            perfil='instrutor',
+        )
+        self.client.force_login(professor)
+
+        response = self.client.get(reverse('meu_progresso'))
+
+        self.assertEqual(response.status_code, 403)
+
+
+class DashboardAdministradorTests(TestCase):
+    def setUp(self):
+        self.administrador = Usuario.objects.create_user(
+            identificador='admin-painel',
+            password='AdminPass-2026!',
+            perfil='administrador',
+        )
+        self.aluno = Usuario.objects.create_user(
+            identificador='aluno-admin',
+            password='StudentPass-2026!',
+            perfil='aluno',
+            first_name='Lucas',
+            last_name='Oliveira',
+        )
+        self.client.force_login(self.administrador)
+
+    def test_dashboard_links_to_student_actions_and_disables_instructor_creation(self):
+        response = self.client.get(reverse('painel_administrador'))
+
+        self.assertContains(response, reverse('cadastrar_aluno'))
+        self.assertContains(response, reverse('listar_alunos'))
+        self.assertContains(response, 'Cadastrar instrutor')
+        self.assertContains(response, 'disabled')
+
+    def test_administrator_can_access_students_and_view_profiles_read_only(self):
+        self.assertEqual(
+            self.client.get(reverse('listar_alunos')).status_code,
+            200,
+        )
+        response = self.client.get(
+            reverse('detalhar_aluno', args=[self.aluno.id])
+        )
+
+        self.assertContains(response, 'Lucas Oliveira')
+        self.assertNotContains(response, 'name="peso_corporal"')
+        self.assertNotContains(
+            response,
+            reverse('criar_ficha_treino', args=[self.aluno.id]),
+        )
+
+        post_response = self.client.post(
+            reverse('detalhar_aluno', args=[self.aluno.id]),
+            {'peso_corporal': '70.00'},
+        )
+        self.assertEqual(post_response.status_code, 403)
+
+    def test_administrator_can_register_student(self):
+        response = self.client.post(reverse('cadastrar_aluno'), {
+            'identificador': 'aluno-criado-pelo-admin',
+            'first_name': 'Ana',
+            'last_name': 'Silva',
+            'email': 'ana.admin@example.com',
+            'idade': '20',
+            'sexo': 'feminino',
+            'altura': '1.70',
+            'peso_corporal': '62.50',
+            'password1': 'StudentPass-2026!',
+            'password2': 'StudentPass-2026!',
+        })
+
+        self.assertRedirects(response, reverse('listar_alunos'))
+        aluno_criado = Usuario.objects.get(
+            identificador='aluno-criado-pelo-admin'
+        )
+        self.assertTrue(
+            RegistroEvolucao.objects.filter(
+                aluno=aluno_criado,
+                registrado_por=self.administrador,
+                peso_corporal='62.50',
+            ).exists()
+        )

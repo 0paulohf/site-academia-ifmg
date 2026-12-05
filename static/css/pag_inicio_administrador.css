@@ -1,0 +1,13 @@
+.task-row--last {
+    border-bottom: 0;
+}
+
+.task-button--disabled,
+.task-button--disabled:hover,
+.task-button--disabled:disabled {
+    border-color: var(--line);
+    color: var(--forest-muted);
+    background: #edf2eb;
+    cursor: not-allowed;
+    opacity: 1;
+}
