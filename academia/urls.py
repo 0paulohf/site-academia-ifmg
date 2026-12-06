@@ -82,4 +82,10 @@ urlpatterns = [
         name='salvar_foto_perfil',
     ),
 
+    path(
+        'cadastrar-instrutor/',
+        views.cadastrar_instrutor,
+        name='cadastrar_instrutor',
+    ),
+
 ]

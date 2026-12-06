@@ -21,6 +21,7 @@ from django.views.decorators.cache import never_cache
 from .forms import (
     CadastroAlunoForm,
     RegistroEvolucaoForm,
+    CadastroInstrutorForm
 )
 
 
@@ -512,3 +513,22 @@ def cadastrar_aluno(request):
     return render(request, 'academia/cadastrar_aluno.html', {
         'form': form
     })
+
+@login_required
+def cadastrar_instrutor(request):
+    if request.user.perfil != 'administrador':
+        raise PermissionDenied
+
+    if request.method == 'POST':
+        form = CadastroInstrutorForm(request.POST)
+        if form.is_valid():
+            instrutor = form.save(commit=False)
+            instrutor.perfil = 'instrutor'
+            instrutor.save()
+
+            messages.success(request, 'Instrutor cadastrado com sucesso.')
+            return redirect('cadastrar_instrutor')
+    else:
+        form = CadastroInstrutorForm()
+
+    return render(request, 'academia/cadastrar_instrutor.html', {'form': form})

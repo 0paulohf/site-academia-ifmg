@@ -13,6 +13,7 @@ from .models import (
 )
 
 
+
 class CadastroAlunoForm(UserCreationForm):
     idade = forms.IntegerField(min_value=1, max_value=120)
     altura = forms.DecimalField(
@@ -122,3 +123,13 @@ FichaTreinoExercicioFormSet = inlineformset_factory(
 )
 
 
+class CadastroInstrutorForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = Usuario
+        fields = ('identificador', 'first_name', 'last_name', 'email')
+        labels = {
+            'identificador': 'Identificador de login',
+            'first_name': 'Nome',
+            'last_name': 'Sobrenome',
+            'email': 'E-mail',
+        }
