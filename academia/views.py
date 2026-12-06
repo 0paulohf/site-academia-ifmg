@@ -537,6 +537,37 @@ def listar_alunos(request):
 
 
 @login_required
+def listar_instrutores(request):
+    if request.user.perfil != 'administrador':
+        raise PermissionDenied
+
+    instrutores = Usuario.objects.filter(
+        perfil='instrutor'
+    ).order_by('first_name', 'last_name', 'identificador')
+
+    return render(request, 'academia/listar_instrutores.html', {
+        'instrutores': instrutores,
+        'total_instrutores': instrutores.count(),
+    })
+
+
+@login_required
+def detalhar_instrutor(request, instrutor_id):
+    if request.user.perfil != 'administrador':
+        raise PermissionDenied
+
+    instrutor = get_object_or_404(
+        Usuario,
+        id=instrutor_id,
+        perfil='instrutor',
+    )
+
+    return render(request, 'academia/detalhar_instrutor.html', {
+        'instrutor': instrutor,
+    })
+
+
+@login_required
 def detalhar_aluno(request, aluno_id):
     if request.user.perfil not in ('instrutor', 'administrador'):
         raise PermissionDenied

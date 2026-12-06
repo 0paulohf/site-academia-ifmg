@@ -1,0 +1,65 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Perfil de {{ instrutor.get_full_name|default:instrutor.identificador }} - Academia IFMG</title>
+        <link rel="stylesheet" href="{% static 'css/acessoAluno.css' %}?v=2" />
+        <link rel="stylesheet" href="{% static 'css/perfilAluno.css' %}?v=4" />
+        <link rel="icon" href="{% static 'img/favicon.png' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a class="brand" href="{% url 'painel_administrador' %}" aria-label="Voltar à área administrativa">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </a>
+            <span class="header-note">Painel do administrador</span>
+        </header>
+
+        <main class="directory-shell" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'listar_instrutores' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                <span>Voltar para instrutores</span>
+            </a>
+
+            <header class="page-intro">
+                <div>
+                    <h1>{{ instrutor.get_full_name|default:instrutor.identificador }}</h1>
+                    <p>Identificador {{ instrutor.identificador }}</p>
+                </div>
+            </header>
+
+            <section class="profile-summary" aria-labelledby="instructor-details-title">
+                <h2 id="instructor-details-title">Dados do instrutor</h2>
+                <dl class="student-details">
+                    <div>
+                        <dt>Nome</dt>
+                        <dd>{{ instrutor.get_full_name|default:"Não informado" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Identificador</dt>
+                        <dd>{{ instrutor.identificador }}</dd>
+                    </div>
+                    <div>
+                        <dt>E-mail</dt>
+                        <dd>{{ instrutor.email|default:"Não informado" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Situação da conta</dt>
+                        <dd>{% if instrutor.is_active %}Ativa{% else %}Inativa{% endif %}</dd>
+                    </div>
+                    <div>
+                        <dt>Cadastrado em</dt>
+                        <dd>{{ instrutor.date_joined|date:"d/m/Y" }}</dd>
+                    </div>
+                </dl>
+            </section>
+        </main>
+    </body>
+</html>

@@ -6,8 +6,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#155a45" />
         <title>Área administrativa - Academia IFMG Campus Bambuí</title>
-        <link rel="stylesheet" href="{% static 'css/pag_inicio_professor.css' %}" />
-        <link rel="stylesheet" href="{% static 'css/pag_inicio_administrador.css' %}" />
+        <link rel="stylesheet" href="{% static 'css/pag_inicio_professor.css' %}?v=2" />
+        <link rel="stylesheet" href="{% static 'css/pag_inicio_administrador.css' %}?v=2" />
         <link rel="icon" href="{% static 'img/favicon.png' %}" />
     </head>
     <body>
@@ -104,7 +104,7 @@
                     </article>
 
 
-                    <article class="task-row task-row--last">
+                    <article class="task-row">
                         <span class="task-icon" aria-hidden="true">
                             <svg viewBox="0 0 28 28" fill="none">
                                 <circle cx="11" cy="8" r="4" />
@@ -117,6 +117,22 @@
                         </div>
                         <a class="task-button task-button--secondary" href="{% url 'cadastrar_instrutor' %}">
                             Cadastrar instrutor
+                        </a>
+                    </article>
+
+                    <article class="task-row task-row--last">
+                        <span class="task-icon" aria-hidden="true">
+                            <svg viewBox="0 0 28 28" fill="none">
+                                <circle cx="10" cy="8" r="4" />
+                                <path d="M2 23v-2a8 8 0 0 1 14-5M19 15h7m-7 5h7m-7 5h5" />
+                            </svg>
+                        </span>
+                        <div class="task-copy">
+                            <h3>Instrutores cadastrados</h3>
+                            <p>Consulte os dados dos instrutores da academia.</p>
+                        </div>
+                        <a class="task-button task-button--secondary" href="{% url 'listar_instrutores' %}">
+                            Acessar instrutores
                         </a>
                     </article>
                 </div>

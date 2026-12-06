@@ -1,0 +1,103 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Instrutores cadastrados - Academia IFMG</title>
+        <link rel="stylesheet" href="{% static 'css/acessoAluno.css' %}?v=2" />
+        <link rel="stylesheet" href="{% static 'css/perfilAluno.css' %}?v=4" />
+        <script src="{% static 'js/acessoInstrutor.js' %}" defer></script>
+        <link rel="icon" href="{% static 'img/favicon.png' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a class="brand" href="{% url 'painel_administrador' %}" aria-label="Voltar à área administrativa">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+            </a>
+            <span class="header-note">Painel do administrador</span>
+        </header>
+
+        <main class="directory-shell" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'painel_administrador' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                <span>Voltar à área administrativa</span>
+            </a>
+
+            <header class="page-intro">
+                <div>
+                    <h1>Instrutores cadastrados</h1>
+                    <p>{{ total_instrutores }} instrutor{{ total_instrutores|pluralize }} cadastrado{{ total_instrutores|pluralize }}.</p>
+                </div>
+            </header>
+
+            <label class="search-field">
+                <span class="visually-hidden">Buscar instrutor por nome, identificador ou e-mail</span>
+                <input
+                    type="search"
+                    id="instructor-search"
+                    placeholder="Buscar por nome, identificador ou e-mail"
+                    aria-describedby="instructor-search-status"
+                    {% if not instrutores %}disabled{% endif %}
+                />
+            </label>
+            <p class="search-status" id="instructor-search-status" role="status" aria-live="polite"></p>
+
+            <div class="student-workspace instructor-workspace">
+                <section class="workspace-pane" aria-labelledby="instructor-list-title">
+                    <h2 class="pane-heading" id="instructor-list-title">Lista de instrutores</h2>
+                    <div id="instructor-list" aria-live="polite" {% if not instrutores %}class="pane-empty"{% endif %}>
+                        {% if instrutores %}
+                            <ul class="instructor-results">
+                                {% for instrutor in instrutores %}
+                                    <li class="instructor-result" data-instructor
+                                        data-search="{{ instrutor.first_name }} {{ instrutor.last_name }} {{ instrutor.identificador }} {{ instrutor.email }}">
+                                        <a class="instructor-result__link" href="{% url 'detalhar_instrutor' instrutor.id %}">
+                                            <strong>{{ instrutor.get_full_name|default:instrutor.identificador }}</strong>
+                                            <span>Identificador {{ instrutor.identificador }}</span>
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <div class="empty-state" id="no-instructor-search-results" hidden>
+                                <h3>Nenhum resultado</h3>
+                                <p>Tente buscar por outro nome, identificador ou e-mail.</p>
+                            </div>
+                        {% else %}
+                            <div class="empty-state">
+                                <span class="empty-state__icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none">
+                                        <circle cx="12" cy="8" r="3.2" />
+                                        <path d="M5.5 20a6.5 6.5 0 0 1 13 0M19 8v6m-3-3h6" />
+                                    </svg>
+                                </span>
+                                <h3>Nenhum instrutor cadastrado</h3>
+                                <p>Quando um instrutor for cadastrado, ele aparecerá nesta lista.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="workspace-pane workspace-pane--profile"
+                    aria-labelledby="instructor-profile-title"
+                    aria-describedby="instructor-profile-status">
+                    <div class="empty-state">
+                        <span class="empty-state__icon empty-state__icon--large" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <circle cx="12" cy="8" r="3.2" />
+                                <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+                            </svg>
+                        </span>
+                        <h2 id="instructor-profile-title">Perfil do instrutor</h2>
+                        <p id="instructor-profile-status">Selecione um instrutor na lista para acessar seus dados.</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,39 +1,102 @@
-
 {% load static %}
 <!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ workout.titulo }} - Academia IFMG Campus Bambuí</title>
-    <link rel="stylesheet" href="{% static 'css/treinos.css' %}">
-    <link rel="icon" href="{% static 'img/favicon.png' %}">
-</head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="{% url 'painel_aluno' %}">
-            <span class="brand__name">IFMG</span>
-            <span class="brand__campus">Campus Bambuí / Academia</span>
-        </a>
-        <span class="header-note">Área do aluno</span>
-    </header>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{{ workout.titulo }} - Academia IFMG Campus Bambuí</title>
+        <link rel="stylesheet" href="{% static 'css/treinos.css' %}" />
+        <link rel="icon" href="{% static 'img/favicon.png' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a class="brand" href="{% url 'painel_aluno' %}">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí / Academia</span>
+            </a>
+            <span class="header-note">Área do aluno</span>
+        </header>
 
-    <main class="app-shell">
-        <a class="back-link" href="{% url 'treinos' %}">Voltar aos treinos</a>
+        <main class="app-shell workout-detail" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'treinos' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                <span>Voltar aos treinos</span>
+            </a>
 
-        <header class="page-intro">
-            <h1>{{ workout.titulo }}</h1>
+            <header class="page-intro">
+                <div class="workout-detail__heading">
+                    <div>
+                        <p class="workout-detail__eyebrow">Sua ficha de treino</p>
+                        <h1>{{ workout.titulo }}</h1>
+                    </div>
 
-            {% if sessao_aberta %}
-                <p><strong>Treino em andamento</strong></p>
-                <p>
-                    Tempo de treino
-                    <span id="cronometro"
-                        data-inicio="{{ sessao_aberta.data_hora_inicio|date:'U' }}">
-                        00:00:00
+                    {% if sessao_aberta %}
+                    <span class="workout-status workout-status--active">
+                        <span class="workout-status__dot" aria-hidden="true"></span>
+                        Treino em andamento
                     </span>
-                </p>
+                    {% else %} {% endif %}
+                </div>
 
+                {% if sessao_aberta %}
+                <div class="workout-session">
+                    <div class="workout-session__timer">
+                        <span class="workout-session__label">Tempo de treino</span>
+                        <span
+                            class="workout-session__time"
+                            id="cronometro"
+                            data-inicio="{{ sessao_aberta.data_hora_inicio|date:'U' }}"
+                            role="timer"
+                            aria-live="off"
+                        >
+                            00:00:00
+                        </span>
+                    </div>
+
+                    <details class="finish-workout">
+                        <summary class="workout-action workout-action--finish">Finalizar treino</summary>
+                        <form
+                            class="finish-workout__form"
+                            method="post"
+                            action="{% url 'finalizar_treino' workout.pk sessao_aberta.pk %}"
+                        >
+                            {% csrf_token %}
+
+                            <p class="finish-workout__intro">Registre como foi a sessão antes de concluir.</p>
+                            <div class="finish-workout__fields">
+                                <div class="form-field">
+                                    <label for="esforco-borg"> Esforço percebido <span>(0 a 10)</span> </label>
+                                    <input
+                                        id="esforco-borg"
+                                        name="esforco_borg_cr10"
+                                        type="number"
+                                        min="0"
+                                        max="10"
+                                        step="1"
+                                        inputmode="numeric"
+                                    />
+                                </div>
+
+                                <div class="form-field form-field--wide">
+                                    <label for="feedback-aluno">Feedback sobre o treino</label>
+                                    <textarea
+                                        id="feedback-aluno"
+                                        name="feedback_aluno"
+                                        rows="3"
+                                        placeholder="Como você se sentiu durante o treino?"
+                                    ></textarea>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="workout-action workout-action--primary">
+                                Confirmar finalização
+                            </button>
+                        </form>
+                    </details>
+                </div>
                 <script>
                     const cronometro = document.getElementById('cronometro');
                     const inicioEmMs = Number(cronometro.dataset.inicio) * 1000;
@@ -45,171 +108,197 @@
                         const segundosRestantes = segundos % 60;
 
                         cronometro.textContent = [horas, minutos, segundosRestantes]
-                            .map(valor => String(valor).padStart(2, '0'))
+                            .map((valor) => String(valor).padStart(2, '0'))
                             .join(':');
                     }
 
                     atualizarCronometro();
                     setInterval(atualizarCronometro, 1000);
                 </script>
-
-                <details>
-                    <summary>Finalizar treino</summary>
-
-                    <form method="post" action="{% url 'finalizar_treino' workout.pk sessao_aberta.pk %}">
-                        {% csrf_token %}
-
-                        <p>
-                            <label for="esforco-borg">
-                                Esforço percebido (Borg CR10, de 0 a 10)
-                            </label>
-                            <input id="esforco-borg"
-                                name="esforco_borg_cr10"
-                                type="number"
-                                min="0"
-                                max="10"
-                                step="1">
-                        </p>
-
-                        <p>
-                            <label for="feedback-aluno">Feedback sobre o treino</label>
-                            <textarea id="feedback-aluno" name="feedback_aluno" rows="3"></textarea>
-                        </p>
-
-                        <button type="submit" class="workout-action workout-action--primary">
-                            Confirmar finalização
-                        </button>
-                    </form>
-                </details>
-            {% else %}
-                <form method="post" action="{% url 'iniciar_treino' workout.pk %}">
+                {% else %}
+                <p class="workout-detail__hint">Confira os exercícios e comece quando estiver pronto.</p>
+                <form class="workout-start" method="post" action="{% url 'iniciar_treino' workout.pk %}">
                     {% csrf_token %}
                     <button type="submit" class="workout-action workout-action--primary">
-                        Iniciar treino
+                        Começar este treino <span aria-hidden="true">→</span>
                     </button>
                 </form>
-            {% endif %}
-        </header>
+                {% endif %}
+            </header>
 
-        <p><strong>Objetivo:</strong> {{ workout.objetivo }}</p>
-        <p><strong>Divisão:</strong> {{ workout.divisao }}</p>
+            <section class="workout-overview" aria-label="Informações do treino">
+                <div class="workout-overview__item">
+                    <span class="workout-overview__label">Objetivo</span>
+                    <strong>{{ workout.objetivo|default:"Não informado" }}</strong>
+                </div>
+                <div class="workout-overview__item">
+                    <span class="workout-overview__label">Divisão</span>
+                    <strong>{{ workout.divisao|default:"Não informada" }}</strong>
+                </div>
+                {% if workout.orientacoes %}
+                <div class="workout-overview__item workout-overview__item--guidance">
+                    <span class="workout-overview__label">Orientações do professor</span>
+                    <strong>{{ workout.orientacoes }}</strong>
+                </div>
+                {% endif %}
+            </section>
 
-        {% if workout.orientacoes %}
-            <p><strong>Orientações gerais:</strong> {{ workout.orientacoes }}</p>
-        {% endif %}
+            {% for message in messages %}
+            <p class="workout-message" role="status">{{ message }}</p>
+            {% endfor %}
 
-        {% for message in messages %}
-            <p role="status">{{ message }}</p>
-        {% endfor %}
-
-        <ol>
-            {% for exercicio in workout.exercicios.all %}
-                <li>
-                    <strong>{{ exercicio.nome }}</strong><br>
-
-                    Séries: {{ exercicio.series }}
-                    · Repetições: {{ exercicio.repeticoes }}
-
-                    {% if exercicio.carga %}
-                        · Carga: {{ exercicio.carga }} kg
+            <section class="exercise-section" aria-labelledby="exercise-heading">
+                <div class="exercise-section__heading">
+                    <div>
+                        <p class="workout-detail__eyebrow">Plano de hoje</p>
+                        <h2 id="exercise-heading">Exercícios</h2>
+                    </div>
+                    {% if workout.exercicios.all %}
+                    <span class="exercise-section__count">
+                        {{ workout.exercicios.count }} exercício{{ workout.exercicios.count|pluralize }}
+                    </span>
                     {% endif %}
+                </div>
 
-                    {% if exercicio.intervalo %}
-                        · Intervalo: {{ exercicio.intervalo }} s
-                    {% endif %}
-
-                    {% if exercicio.orientacao %}
-                        <br>{{ exercicio.orientacao }}
-                    {% endif %}
-
-                    {% if sessao_aberta %}
-                        <div class="registro-series">
-                            <h4>Registro das séries</h4>
-
-                            {% for serie in exercicio.series_para_registro %}
-                                <div class="registro-serie">
-                                    <h5>Série {{ serie.numero }}</h5>
-
-                                    {% if serie.execucao %}
-                                        <p><strong>Concluída</strong></p>
-                                        <p>
-                                            Repetições realizadas:
-                                            {{ serie.execucao.repeticoes_realizadas }}
-                                        </p>
-                                        <p>
-                                            Carga utilizada:
-                                            {{ serie.execucao.carga_utilizada }} kg
-                                        </p>
-                                    {% else %}
-                                        <form method="post"
-                                            action="{% url 'registrar_serie' workout.pk sessao_aberta.pk exercicio.pk %}">
-                                            {% csrf_token %}
-
-                                            <input type="hidden"
-                                                name="numero_serie"
-                                                value="{{ serie.numero }}">
-
-                                            <p>
-                                                <label>Repetições realizadas</label>
-                                                <input type="number"
-                                                    name="repeticoes_realizadas"
-                                                    min="0"
-                                                    required>
-                                            </p>
-
-                                            <p>
-                                                <label>Carga utilizada (kg)</label>
-                                                <input type="number"
-                                                    name="carga_utilizada"
-                                                    min="0"
-                                                    max="9999.99"
-                                                    step="0.01"
-                                                    value="0"
-                                                    required>
-                                            </p>
-
-                                            <button type="submit" class="workout-action">
-                                                Registrar série
-                                            </button>
-                                        </form>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
+                <ol class="exercise-list">
+                    {% for exercicio in workout.exercicios.all %}
+                    <li class="exercise-card">
+                        <div class="exercise-card__header">
+                            <span class="exercise-card__number" aria-hidden="true">
+                                {{ forloop.counter|stringformat:"02d" }}
+                            </span>
+                            <div class="exercise-card__title">
+                                <h3>{{ exercicio.nome }}</h3>
+                                {% if exercicio.orientacao %}
+                                <p>{{ exercicio.orientacao }}</p>
+                                {% endif %}
+                            </div>
                         </div>
 
-                        <form method="post"
-                            action="{% url 'salvar_carga' workout.pk sessao_aberta.pk exercicio.pk %}">
+                        <ul class="exercise-stats" aria-label="Detalhes do exercício">
+                            <li><strong>{{ exercicio.series }}</strong> séries</li>
+                            <li><strong>{{ exercicio.repeticoes }}</strong> repetições</li>
+                            {% if exercicio.carga %}
+                            <li><strong>{{ exercicio.carga }} kg</strong> carga</li>
+                            {% endif %} {% if exercicio.intervalo %}
+                            <li><strong>{{ exercicio.intervalo }} s</strong> intervalo</li>
+                            {% endif %}
+                        </ul>
+
+                        {% if sessao_aberta %}
+                        <section class="set-tracker" aria-label="Registro das séries de {{ exercicio.nome }}">
+                            <h4>Suas séries</h4>
+
+                            {% for serie in exercicio.series_para_registro %}
+                            <div class="set-card{% if serie.execucao %} set-card--complete{% endif %}">
+                                <div class="set-card__heading">
+                                    <h5>Série {{ serie.numero }}</h5>
+                                    {% if serie.execucao %}
+                                    <span class="set-card__status">Concluída</span>
+                                    {% else %}
+                                    <span class="set-card__status set-card__status--pending">Pendente</span>
+                                    {% endif %}
+                                </div>
+
+                                {% if serie.execucao %}
+                                <p class="set-card__result">
+                                    <strong>{{ serie.execucao.repeticoes_realizadas }}</strong> repetições
+                                    <span aria-hidden="true">·</span>
+                                    <strong>{{ serie.execucao.carga_utilizada }} kg</strong>
+                                </p>
+                                {% else %}
+                                <form
+                                    class="set-form"
+                                    method="post"
+                                    action="{% url 'registrar_serie' workout.pk sessao_aberta.pk exercicio.pk %}"
+                                >
+                                    {% csrf_token %}
+
+                                    <input type="hidden" name="numero_serie" value="{{ serie.numero }}" />
+
+                                    <div class="form-field">
+                                        <label for="repeticoes-{{ exercicio.pk }}-{{ serie.numero }}">
+                                            Repetições realizadas
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="repeticoes-{{ exercicio.pk }}-{{ serie.numero }}"
+                                            name="repeticoes_realizadas"
+                                            min="0"
+                                            inputmode="numeric"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div class="form-field">
+                                        <label for="carga-utilizada-{{ exercicio.pk }}-{{ serie.numero }}">
+                                            Carga utilizada <span>(kg)</span>
+                                        </label>
+                                        <input
+                                            type="number"
+                                            id="carga-utilizada-{{ exercicio.pk }}-{{ serie.numero }}"
+                                            name="carga_utilizada"
+                                            min="0"
+                                            max="9999.99"
+                                            step="0.01"
+                                            value="0"
+                                            required
+                                        />
+                                    </div>
+
+                                    <button type="submit" class="workout-action workout-action--secondary">
+                                        Registrar série <span aria-hidden="true">✓</span>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </section>
+
+                        <form
+                            class="load-form"
+                            method="post"
+                            action="{% url 'salvar_carga' workout.pk sessao_aberta.pk exercicio.pk %}"
+                        >
                             {% csrf_token %}
 
-                            <label for="carga-{{ exercicio.pk }}">Nova carga na ficha (kg)</label>
-                            <input id="carga-{{ exercicio.pk }}"
-                                name="carga"
-                                type="number"
-                                min="0"
-                                max="9999.99"
-                                step="0.01"
-                                required>
-
-                            <button type="submit" class="workout-action">
-                                Salvar carga
-                            </button>
+                            <div class="form-field">
+                                <label for="carga-{{ exercicio.pk }}">Atualizar carga da ficha <span>(kg)</span></label>
+                                <input
+                                    id="carga-{{ exercicio.pk }}"
+                                    name="carga"
+                                    type="number"
+                                    min="0"
+                                    max="9999.99"
+                                    step="0.01"
+                                    required
+                                />
+                            </div>
+                            <button type="submit" class="workout-action workout-action--secondary">Salvar carga</button>
                         </form>
-                    {% endif %}
-
-                    {% if exercicio.video_caminho %}
-                        <video class="treino-dialogo__video"
-                            controls playsinline preload="metadata"
-                            aria-label="Demonstração de {{ exercicio.nome }}">
-                            <source src="{% get_media_prefix %}{{ exercicio.video_caminho|urlencode }}">
-                        </video>
-                    {% else %}
-                        <p>Vídeo ainda não cadastrado.</p>
-                    {% endif %}
-                </li>
-            {% empty %}
-                <li>Esta ficha ainda não tem exercícios cadastrados.</li>
-            {% endfor %}
-        </ol>
-    </main>
-</body>
+                        {% endif %} {% if exercicio.video_caminho %}
+                        <details class="exercise-video">
+                            <summary>Assistir demonstração</summary>
+                            <video
+                                class="treino-dialogo__video"
+                                controls
+                                playsinline
+                                preload="metadata"
+                                aria-label="Demonstração de {{ exercicio.nome }}"
+                            >
+                                <source src="{% get_media_prefix %}{{ exercicio.video_caminho|urlencode }}" />
+                                Seu navegador não consegue reproduzir este vídeo.
+                            </video>
+                        </details>
+                        {% else %}
+                        <p class="exercise-video__unavailable">Vídeo de demonstração indisponível.</p>
+                        {% endif %}
+                    </li>
+                    {% empty %}
+                    <li class="exercise-empty">Esta ficha ainda não tem exercícios cadastrados.</li>
+                    {% endfor %}
+                </ol>
+            </section>
+        </main>
+    </body>
 </html>

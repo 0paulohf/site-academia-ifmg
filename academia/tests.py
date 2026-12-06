@@ -226,6 +226,14 @@ class DashboardAdministradorTests(TestCase):
             password='AdminPass-2026!',
             perfil='administrador',
         )
+        self.instrutor = Usuario.objects.create_user(
+            identificador='instrutor-admin',
+            password='InstructorPass-2026!',
+            perfil='instrutor',
+            first_name='Paula',
+            last_name='Mendes',
+            email='paula.mendes@example.com',
+        )
         self.aluno = Usuario.objects.create_user(
             identificador='aluno-admin',
             password='StudentPass-2026!',
@@ -240,8 +248,49 @@ class DashboardAdministradorTests(TestCase):
 
         self.assertContains(response, reverse('cadastrar_aluno'))
         self.assertContains(response, reverse('listar_alunos'))
+        self.assertContains(response, reverse('listar_instrutores'))
         self.assertContains(response, 'Cadastrar instrutor')
         self.assertContains(response, 'disabled')
+
+    def test_administrator_can_list_and_view_instructor_details(self):
+        response = self.client.get(reverse('listar_instrutores'))
+
+        self.assertContains(response, 'Paula Mendes')
+        self.assertContains(
+            response,
+            reverse('detalhar_instrutor', args=[self.instrutor.id]),
+        )
+
+        response = self.client.get(
+            reverse('detalhar_instrutor', args=[self.instrutor.id])
+        )
+
+        self.assertContains(response, 'Dados do instrutor')
+        self.assertContains(response, 'paula.mendes@example.com')
+        self.assertContains(response, 'instrutor-admin')
+        self.assertNotContains(response, 'Ficha de treino')
+        self.assertNotContains(response, 'name="password"')
+
+    def test_instructor_data_pages_are_admin_only(self):
+        self.client.force_login(self.instrutor)
+
+        self.assertEqual(
+            self.client.get(reverse('listar_instrutores')).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse('detalhar_instrutor', args=[self.instrutor.id])
+            ).status_code,
+            403,
+        )
+
+    def test_instructor_detail_does_not_display_student_accounts(self):
+        response = self.client.get(
+            reverse('detalhar_instrutor', args=[self.aluno.id])
+        )
+
+        self.assertEqual(response.status_code, 404)
 
     def test_administrator_can_access_students_and_view_profiles_read_only(self):
         self.assertEqual(

@@ -70,6 +70,16 @@ urlpatterns = [
         name='listar_alunos'
     ),
     path(
+        'administrador/instrutores/',
+        views.listar_instrutores,
+        name='listar_instrutores',
+    ),
+    path(
+        'administrador/instrutores/<int:instrutor_id>/',
+        views.detalhar_instrutor,
+        name='detalhar_instrutor',
+    ),
+    path(
         'alunos/<int:aluno_id>/',
         views.detalhar_aluno,
         name='detalhar_aluno'

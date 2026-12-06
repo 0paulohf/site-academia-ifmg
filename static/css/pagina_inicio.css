@@ -285,12 +285,15 @@ a {
     justify-content: space-between;
     gap: 12px;
     font: inherit;
+    font-size: 15px;
     border: 1px solid var(--line);
     border-radius: 4px;
     color: var(--forest-dark);
     background: var(--surface);
     font-weight: 700;
+    letter-spacing: 0.01em;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
     transition:
         border-color 160ms ease-out,

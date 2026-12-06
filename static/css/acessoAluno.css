@@ -174,7 +174,10 @@ body {
     border-radius: 4px;
     color: var(--surface);
     background: var(--forest);
+    font: inherit;
+    font-size: 14px;
     font-weight: 700;
+    letter-spacing: 0.01em;
     text-align: center;
     text-decoration: none;
     transition: background-color 160ms ease-out, border-color 160ms ease-out;
@@ -249,18 +252,21 @@ body {
     background: #fbfcfb;
 }
 
-.student-results {
+.student-results,
+.instructor-results {
     width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.student-result + .student-result {
+.student-result + .student-result,
+.instructor-result + .instructor-result {
     border-top: 1px solid var(--line);
 }
 
-.student-result__link {
+.student-result__link,
+.instructor-result__link {
     min-height: 64px;
     padding: 12px 18px;
     display: flex;
@@ -272,16 +278,20 @@ body {
 }
 
 .student-result__link:hover,
-.student-result__link:focus-visible {
+.student-result__link:focus-visible,
+.instructor-result__link:hover,
+.instructor-result__link:focus-visible {
     background: #edf2eb;
 }
 
-.student-result__link:focus-visible {
+.student-result__link:focus-visible,
+.instructor-result__link:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: -3px;
 }
 
 .student-result__link span,
+.instructor-result__link span,
 .search-status {
     color: var(--forest-muted);
     font-size: 13px;

@@ -1,83 +1,120 @@
-
 {% load static %}
 <!doctype html>
 <html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Histórico de treinos - Academia IFMG</title>
-    <link rel="stylesheet" href="{% static 'css/treinos.css' %}">
-    <link rel="icon" href="{% static 'img/favicon.png' %}">
-</head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="{% url 'painel_aluno' %}">
-            <span class="brand__name">IFMG</span>
-            <span class="brand__campus">Campus Bambuí / Academia</span>
-        </a>
-        <span class="header-note">Área do aluno</span>
-    </header>
-
-    <main class="app-shell">
-        <a class="back-link" href="{% url 'painel_aluno' %}">
-            Voltar ao painel
-        </a>
-
-        <header class="page-intro">
-            <h1>Histórico de treinos</h1>
-            <p>Consulte suas sessões de treino concluídas.</p>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#155a45" />
+        <title>Histórico de treinos - Academia IFMG</title>
+        <link rel="stylesheet" href="{% static 'css/treinos.css' %}" />
+        <link rel="icon" href="{% static 'img/favicon.png' %}" />
+    </head>
+    <body>
+        <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+        <header class="site-header">
+            <a class="brand" href="{% url 'painel_aluno' %}">
+                <span class="brand__name">IFMG</span>
+                <span class="brand__campus">Campus Bambuí / Academia</span>
+            </a>
+            <span class="header-note">Área do aluno</span>
         </header>
 
-        {% for sessao in sessoes %}
-            <article class="historico-sessao">
-                <h2>{{ sessao.ficha.titulo }}</h2>
+        <main class="app-shell history-page" id="conteudo" tabindex="-1">
+            <a class="back-link" href="{% url 'painel_aluno' %}">
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 4.5 7 10l5.5 5.5" />
+                </svg>
+                Voltar ao painel
+            </a>
 
-                <p>
-                    <strong>Data:</strong>
-                    {{ sessao.data_hora_inicio|date:"d/m/Y H:i" }}
-                </p>
+            <header class="page-intro">
+                <p class="history-eyebrow">Área do aluno</p>
+                <h1>Histórico de treinos</h1>
+                <p>Consulte suas sessões de treino concluídas.</p>
+            </header>
 
-                {% if sessao.data_hora_fim %}
-                    <p>
-                        <strong>Horário de término:</strong>
-                        {{ sessao.data_hora_fim|date:"H:i" }}
-                    </p>
-                    <p>
-                        <strong>Duração:</strong>
-                        {{ sessao.data_hora_fim|timeuntil:sessao.data_hora_inicio }}
-                    </p>
-                {% endif %}
+            <section class="history-list" aria-label="Sessões concluídas">
+                {% for sessao in sessoes %}
+                <article class="history-session">
+                    <header class="history-session__header">
+                        <div class="history-session__title">
+                            <p class="history-eyebrow">Treino concluído</p>
+                            <h2>{{ sessao.ficha.titulo }}</h2>
+                        </div>
+                        <time class="history-session__date" datetime="{{ sessao.data_hora_inicio|date:'c' }}">
+                            <span>{{ sessao.data_hora_inicio|date:"d/m/Y" }}</span>
+                            <strong>{{ sessao.data_hora_inicio|date:"H:i" }}</strong>
+                        </time>
+                    </header>
 
-                {% if sessao.esforco_borg_cr10 != None %}
-                    <p>
-                        <strong>Esforço percebido:</strong>
-                        {{ sessao.esforco_borg_cr10 }}/10
-                    </p>
-                {% endif %}
+                    <dl class="history-metrics">
+                        <div class="history-metric">
+                            <dt>Início</dt>
+                            <dd>{{ sessao.data_hora_inicio|date:"H:i" }}</dd>
+                        </div>
+                        {% if sessao.data_hora_fim %}
+                        <div class="history-metric">
+                            <dt>Término</dt>
+                            <dd>{{ sessao.data_hora_fim|date:"H:i" }}</dd>
+                        </div>
+                        <div class="history-metric">
+                            <dt>Duração</dt>
+                            <dd>{{ sessao.data_hora_fim|timeuntil:sessao.data_hora_inicio }}</dd>
+                        </div>
+                        {% endif %} {% if sessao.esforco_borg_cr10 != None %}
+                        <div class="history-metric history-metric--effort">
+                            <dt>Esforço percebido</dt>
+                            <dd>
+                                <span class="history-effort"> {{ sessao.esforco_borg_cr10 }}<span>/10</span> </span>
+                            </dd>
+                        </div>
+                        {% endif %}
+                    </dl>
 
-                {% if sessao.feedback_aluno %}
-                    <p>
-                        <strong>Seu feedback:</strong>
-                        {{ sessao.feedback_aluno }}
-                    </p>
-                {% endif %}
+                    {% if sessao.feedback_aluno %}
+                    <blockquote class="history-feedback">
+                        <span class="history-feedback__label">Seu feedback</span>
+                        <p>{{ sessao.feedback_aluno }}</p>
+                    </blockquote>
+                    {% endif %}
 
-                <h3>Séries executadas</h3>
-
-                {% for execucao in sessao.series_executadas.all %}
-                    <p>
-                        <strong>{{ execucao.exercicio_treino.nome }}</strong>
-                        — Série {{ execucao.numero_serie }}
-                        — {{ execucao.repeticoes_realizadas }} repetições
-                        — {{ execucao.carga_utilizada }} kg
-                    </p>
+                    <section class="history-sets" aria-label="Séries executadas">
+                        <h3>Séries executadas</h3>
+                        <ul class="history-set-list">
+                            {% for execucao in sessao.series_executadas.all %}
+                            <li class="history-set">
+                                <div class="history-set__exercise">
+                                    <span class="history-set__icon" aria-hidden="true">✓</span>
+                                    <strong>{{ execucao.exercicio_treino.nome }}</strong>
+                                </div>
+                                <div class="history-set__details">
+                                    <span>Série {{ execucao.numero_serie }}</span>
+                                    <span>{{ execucao.repeticoes_realizadas }} repetições</span>
+                                    <span>{{ execucao.carga_utilizada }} kg</span>
+                                </div>
+                            </li>
+                            {% empty %}
+                            <li class="history-empty-sets">Nenhuma série foi registrada nesta sessão.</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                </article>
                 {% empty %}
-                    <p>Nenhuma série foi registrada nesta sessão.</p>
+                <div class="history-empty" role="status">
+                    <span class="history-empty__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z" />
+                            <path d="m9 14 2 2 4-4" />
+                        </svg>
+                    </span>
+                    <h2>Seu histórico está vazio</h2>
+                    <p>Depois de concluir um treino, você poderá acompanhar suas sessões por aqui.</p>
+                    <a class="workout-action workout-action--primary" href="{% url 'treinos' %}">
+                        Ver meus treinos <span aria-hidden="true">→</span>
+                    </a>
+                </div>
                 {% endfor %}
-            </article>
-        {% empty %}
-            <p>Você ainda não possui treinos concluídos.</p>
-        {% endfor %}
-    </main>
-</body>
+            </section>
+        </main>
+    </body>
 </html>

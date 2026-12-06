@@ -2,6 +2,18 @@
     border-bottom: 0;
 }
 
+.task-button--secondary {
+    border-color: var(--forest);
+    color: var(--surface);
+    background: var(--forest);
+}
+
+.task-button--secondary:hover {
+    border-color: var(--forest-deep);
+    color: var(--surface);
+    background: var(--forest-deep);
+}
+
 .task-button--disabled,
 .task-button--disabled:hover,
 .task-button--disabled:disabled {

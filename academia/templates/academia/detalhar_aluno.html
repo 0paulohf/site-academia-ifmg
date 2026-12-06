@@ -7,8 +7,8 @@
         <meta name="theme-color" content="#155a45" />
         <title>Perfil de {{ aluno.get_full_name|default:aluno.identificador }} - Academia IFMG</title>
         <link rel="stylesheet" href="{% static 'css/acessoAluno.css' %}" />
-        <link rel="stylesheet" href="{% static 'css/perfilAluno.css' %}?v=2" />
-        <link rel="icon" href="{% static 'img/favicon.png' %}">
+        <link rel="stylesheet" href="{% static 'css/perfilAluno.css' %}?v=3" />
+        <link rel="icon" href="{% static 'img/favicon.png' %}" />
     </head>
     <body>
         <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -34,7 +34,7 @@
                     <p>Matrícula {{ aluno.identificador }}</p>
                 </div>
                 {% if user.perfil == 'instrutor' %}
-                    <a class="primary-button" href="{% url 'criar_ficha_treino' aluno.id %}">Criar ficha de treino</a>
+                <a class="primary-button" href="{% url 'criar_ficha_treino' aluno.id %}">Criar ficha de treino</a>
                 {% endif %}
             </header>
 
@@ -73,62 +73,64 @@
                 <p class="current-weight">
                     Peso atual:
                     <strong>
-                        {% if ultimo_registro %}{{ ultimo_registro.peso_corporal }} kg{% else %}Ainda não registrado{% endif %}
+                        {% if ultimo_registro %}
+                            {{ ultimo_registro.peso_corporal }} kg
+                        {% else %}
+                            Ainda não registrado
+                        {% endif %}
                     </strong>
                     {% if ultimo_registro %}<span>em {{ ultimo_registro.data|date:"d/m/Y" }}</span>{% endif %}
                 </p>
 
                 {% if user.perfil == 'instrutor' %}
-                    <form class="weight-form" method="post">
-                        {% csrf_token %}
-                        <div class="field">
-                            <label for="{{ form.peso_corporal.id_for_label }}">Registrar novo peso (kg)</label>
-                            {{ form.peso_corporal }}
-                            {% if form.peso_corporal.errors %}
-                                <p class="field-error" role="alert">{{ form.peso_corporal.errors|join:", " }}</p>
-                            {% endif %}
-                        </div>
-                        <div class="field">
-                            <label for="{{ form.observacoes.id_for_label }}">Observações</label>
-                            {{ form.observacoes }}
-                            {% if form.observacoes.errors %}
-                                <p class="field-error" role="alert">{{ form.observacoes.errors|join:", " }}</p>
-                            {% endif %}
-                        </div>
-                        {% if form.non_field_errors %}
-                            <p class="field-error" role="alert">{{ form.non_field_errors|join:", " }}</p>
+                <form class="weight-form" method="post">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="{{ form.peso_corporal.id_for_label }}">Registrar novo peso (kg)</label>
+                        {{ form.peso_corporal }} {% if form.peso_corporal.errors %}
+                        <p class="field-error" role="alert">{{ form.peso_corporal.errors|join:", " }}</p>
                         {% endif %}
-                        <button class="primary-button" type="submit">Salvar peso</button>
-                    </form>
+                    </div>
+                    <div class="field">
+                        <label for="{{ form.observacoes.id_for_label }}">Observações</label>
+                        {{ form.observacoes }} {% if form.observacoes.errors %}
+                        <p class="field-error" role="alert">{{ form.observacoes.errors|join:", " }}</p>
+                        {% endif %}
+                    </div>
+                    {% if form.non_field_errors %}
+                    <p class="field-error" role="alert">{{ form.non_field_errors|join:", " }}</p>
+                    {% endif %}
+                    <button class="primary-button" type="submit">Salvar peso</button>
+                </form>
                 {% endif %}
 
                 <div class="weight-history">
                     <h3>Histórico de peso</h3>
                     {% if historico %}
-                        <div class="table-scroll">
-                            <table class="history-table">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">Data</th>
-                                        <th scope="col">Peso</th>
-                                        <th scope="col">Registrado por</th>
-                                        <th scope="col">Observações</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for registro in historico %}
-                                        <tr>
-                                            <td>{{ registro.data|date:"d/m/Y" }}</td>
-                                            <td>{{ registro.peso_corporal }} kg</td>
-                                            <td>{{ registro.registrado_por.get_full_name|default:registro.registrado_por.identificador }}</td>
-                                            <td>{{ registro.observacoes|default:"-" }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="table-scroll">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Data</th>
+                                    <th scope="col">Peso</th>
+                                    <th scope="col">Registrado por</th>
+                                    <th scope="col">Observações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for registro in historico %}
+                                <tr>
+                                    <td>{{ registro.data|date:"d/m/Y" }}</td>
+                                    <td>{{ registro.peso_corporal }} kg</td>
+                                    <td>{{ registro.registrado_por.get_full_name|default:registro.registrado_por.identificador }}</td>
+                                    <td>{{ registro.observacoes|default:"-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                     {% else %}
-                        <p>Nenhuma medição registrada.</p>
+                    <p>Nenhuma medição registrada.</p>
                     {% endif %}
                 </div>
             </section>
@@ -140,28 +142,70 @@
                         <p>As fichas criadas para este aluno aparecem aqui.</p>
                     </div>
                 </header>
-                {% if fichas_treino %}
-                    {% for ficha in fichas_treino %}
-                        <article class="profile-workout">
+                {% if fichas_treino %} {% for ficha in fichas_treino %}
+                <article class="profile-workout">
+                    <header class="profile-workout__header">
+                        <div class="profile-workout__title">
+                            <span class="profile-workout__index">Ficha {{ forloop.counter }}</span>
                             <h3>{{ ficha.titulo }}</h3>
-                            <p>{{ ficha.divisao }} · {{ ficha.objetivo }}</p>
-                            <p>Criada em {{ ficha.criada_em|date:"d/m/Y" }}</p>
-                            {% if ficha.orientacoes %}<p class="profile-workout__notes">{{ ficha.orientacoes }}</p>{% endif %}
-                            <ul class="profile-workout__exercises">
-                                {% for exercicio in ficha.exercicios.all %}
-                                    <li>
-                                        <strong>{{ exercicio.nome }}</strong> — {{ exercicio.series }} séries,
-                                        {{ exercicio.repeticoes }} repetições
-                                        {% if exercicio.carga %} · Carga: {{ exercicio.carga }}{% endif %}
-                                        {% if exercicio.intervalo %} · Intervalo: {{ exercicio.intervalo }}{% endif %}
-                                        {% if exercicio.orientacao %}<br />{{ exercicio.orientacao }}{% endif %}
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        </article>
-                    {% endfor %}
-                {% else %}
-                    <p>Este aluno ainda não tem uma ficha de treino.</p>
+                        </div>
+                    </header>
+
+                    <dl class="profile-workout__meta">
+                        <div>
+                            <dt>Divisão</dt>
+                            <dd>{{ ficha.divisao|default:"Não informada" }}</dd>
+                        </div>
+                        <div>
+                            <dt>Objetivo</dt>
+                            <dd>{{ ficha.objetivo|default:"Não informado" }}</dd>
+                        </div>
+                    </dl>
+
+                    {% if ficha.orientacoes %}
+                    <aside class="profile-workout__notes">
+                        <h4>Orientações do professor</h4>
+                        <p>{{ ficha.orientacoes }}</p>
+                    </aside>
+                    {% endif %}
+
+                    <section
+                        class="profile-workout__exercise-section"
+                        aria-label="Exercícios da ficha {{ ficha.titulo }}"
+                    >
+                        <h4>Exercícios</h4>
+                        <ol class="profile-workout__exercises">
+                            {% for exercicio in ficha.exercicios.all %}
+                            <li class="profile-workout__exercise">
+                                <span class="profile-workout__exercise-number" aria-hidden="true">
+                                    {{ forloop.counter|stringformat:"02d" }}
+                                </span>
+                                <div class="profile-workout__exercise-content">
+                                    <h5>{{ exercicio.nome }}</h5>
+                                    <ul class="profile-workout__exercise-details">
+                                        <li><strong>{{ exercicio.series }}</strong> séries</li>
+                                        <li><strong>{{ exercicio.repeticoes }}</strong> repetições</li>
+                                        {% if exercicio.carga %}
+                                        <li><strong>{{ exercicio.carga }} kg</strong> carga</li>
+                                        {% endif %} {% if exercicio.intervalo %}
+                                        <li><strong>{{ exercicio.intervalo }} s</strong> intervalo</li>
+                                        {% endif %}
+                                    </ul>
+                                    {% if exercicio.orientacao %}
+                                    <p class="profile-workout__exercise-note">{{ exercicio.orientacao }}</p>
+                                    {% endif %}
+                                </div>
+                            </li>
+                            {% empty %}
+                            <li class="profile-workout__no-exercises">
+                                Esta ficha ainda não tem exercícios cadastrados.
+                            </li>
+                            {% endfor %}
+                        </ol>
+                    </section>
+                </article>
+                {% endfor %} {% else %}
+                <p class="profile-workouts__empty">Este aluno ainda não tem uma ficha de treino.</p>
                 {% endif %}
             </section>
         </main>
