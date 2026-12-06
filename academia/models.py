@@ -278,3 +278,38 @@ class AlteracaoCarga(models.Model):
                 name='alteracao_carga_nova_nao_negativa',
             ),
         ]
+        
+class ExecucaoSerie(models.Model):
+    sessao = models.ForeignKey(
+        SessaoTreino,
+        on_delete=models.CASCADE,
+        related_name='series_executadas'
+    )
+    exercicio_treino = models.ForeignKey(
+        ExercicioTreino,
+        on_delete=models.PROTECT,
+        related_name='series_executadas'
+    )
+    numero_serie = models.PositiveSmallIntegerField()
+    repeticoes_realizadas = models.PositiveSmallIntegerField()
+    carga_utilizada = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=0
+    )
+    registrada_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['numero_serie']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['sessao', 'exercicio_treino', 'numero_serie'],
+                name='unique_serie_por_sessao_exercicio'
+            )
+        ]
+
+    def __str__(self):
+        return (
+            f'{self.exercicio_treino.nome} - '
+            f'Série {self.numero_serie}'
+        )

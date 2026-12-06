@@ -1,0 +1,123 @@
+
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#155a45">
+    <title>Gerenciar exercícios - Academia IFMG</title>
+    <link rel="stylesheet" href="{% static 'css/gerenciarExercicios.css' %}">
+    <link rel="icon" href="{% static 'img/favicon.png' %}">
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="site-header">
+        <a class="brand"
+           href="{% url 'painel_administrador' %}"
+           aria-label="Academia IFMG Campus Bambuí, painel do administrador">
+            <span class="brand__name">IFMG</span>
+            <span class="brand__campus">
+                Campus Bambuí <span aria-hidden="true">/</span> Academia
+            </span>
+        </a>
+        <span class="header-note">Painel do administrador</span>
+    </header>
+
+    <main class="registration-shell" id="conteudo" tabindex="-1">
+        <a class="back-link" href="{% url 'painel_administrador' %}">
+            <span>Voltar ao painel</span>
+        </a>
+
+        <header class="page-intro">
+            <h1>Gerenciar exercícios</h1>
+            <p>Cadastre e consulte os exercícios disponíveis para as fichas de treino.</p>
+        </header>
+
+        <section class="registration-panel">
+            <h2>Cadastrar novo exercício</h2>
+            <p class="form-intro">Preencha os dados do exercício.</p>
+
+            {% if messages %}
+                <div class="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <p class="message message--{{ message.tags }}" role="status">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'gerenciar_exercicios' %}">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="field-error" role="alert">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="student-fields">
+                    {% for field in form %}
+                        <div class="field field--wide">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                                {% if field.field.required %}
+                                    <span aria-hidden="true">*</span>
+                                {% endif %}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+                                <p class="field-error" role="alert">
+                                    {{ field.errors|join:", " }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-actions">
+                    <button class="submit-button" type="submit">
+                        Cadastrar exercício
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="registration-panel" aria-labelledby="lista-exercicios">
+            <h2 id="lista-exercicios">Exercícios cadastrados</h2>
+
+            {% if exercicios %}
+                <div class="exercise-list">
+                    {% for exercicio in exercicios %}
+                        <article class="exercise-item">
+                            <h3>{{ exercicio.nome }}</h3>
+
+                            <p>
+                                <strong>Grupo muscular:</strong>
+                                {{ exercicio.grupo_muscular_principal|default:"Não informado" }}
+                            </p>
+
+                            {% if exercicio.descricao %}
+                                <p>{{ exercicio.descricao }}</p>
+                            {% endif %}
+
+                            {% if exercicio.video_caminho %}
+                                <p>
+                                    <strong>Vídeo:</strong>
+                                    {{ exercicio.video_caminho }}
+                                </p>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>Nenhum exercício cadastrado.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

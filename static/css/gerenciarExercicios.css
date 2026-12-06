@@ -1,0 +1,308 @@
+
+:root {
+    --green: #155a45;
+    --green-dark: #104735;
+    --green-light: #eaf4ef;
+    --background: #f4f7f5;
+    --surface: #ffffff;
+    --text: #26352e;
+    --muted: #718078;
+    --border: #dce5df;
+    --danger: #b42318;
+    --shadow: 0 8px 28px rgba(24, 61, 43, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.site-header {
+    min-height: 76px;
+    padding: 14px max(5%, calc((100% - 1200px) / 2));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: var(--green);
+    color: white;
+}
+
+.brand {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    color: white;
+    text-decoration: none;
+}
+
+.brand__name {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand__campus {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.header-note {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.registration-shell {
+    width: min(100% - 36px, 1000px);
+    margin: 42px auto 70px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 24px;
+    color: var(--green);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.page-intro {
+    margin-bottom: 28px;
+}
+
+.page-intro h1 {
+    margin: 0 0 10px;
+    color: var(--green-dark);
+    font-size: clamp(26px, 4vw, 34px);
+}
+
+.page-intro p,
+.form-intro {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.registration-panel {
+    margin-bottom: 26px;
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+
+.registration-panel h2 {
+    margin: 0 0 8px;
+    color: var(--green-dark);
+    font-size: 21px;
+}
+
+.form-intro {
+    margin-bottom: 24px;
+}
+
+.student-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field--wide {
+    grid-column: 1 / -1;
+}
+
+.field label {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.field label span {
+    margin-left: 4px;
+    color: var(--danger);
+}
+
+.field input,
+.field textarea,
+.field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: #fbfdfb;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(21, 90, 69, 0.12);
+}
+
+.field-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: 13px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.submit-button {
+    min-height: 46px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--green);
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.submit-button:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}
+
+.messages {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.message {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #b8dfc7;
+    border-radius: 8px;
+    background: var(--green-light);
+    color: #17613e;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message--error {
+    border-color: #f1b9b5;
+    background: #fff0ef;
+    color: var(--danger);
+}
+
+.exercise-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.exercise-item {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfdfb;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.exercise-item:hover {
+    border-color: #a8c9b6;
+    box-shadow: 0 5px 16px rgba(24, 61, 43, 0.06);
+}
+
+.exercise-item h3 {
+    margin: 0 0 12px;
+    color: var(--green);
+    font-size: 17px;
+}
+
+.exercise-item p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.exercise-item strong {
+    color: var(--text);
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 10;
+    padding: 10px;
+    background: white;
+    color: var(--green);
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+@media (max-width: 650px) {
+    .site-header {
+        padding: 14px 20px;
+    }
+
+    .header-note {
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .registration-shell {
+        margin-top: 28px;
+    }
+
+    .registration-panel {
+        padding: 22px 18px;
+    }
+
+    .student-fields,
+    .exercise-list {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+    .submit-button {
+        width: 100%;
+    }
+}

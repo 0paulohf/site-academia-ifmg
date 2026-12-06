@@ -4,8 +4,14 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
-from .models import Usuario, RegistroEvolucao, Exercicio, ExercicioTreino, Presenca, SessaoTreino, AlteracaoCarga
-from .forms import FichaTreinoForm, ExercicioTreinoForm
+from .forms import (
+    FichaTreinoForm,
+    ExercicioTreinoForm,
+    CadastroAlunoForm,
+    RegistroEvolucaoForm,
+    CadastroInstrutorForm,
+    CadastroExercicioForm,
+)
 from django.db.models import OuterRef, Prefetch, Subquery
 from django.utils import timezone
 from django.utils.text import get_valid_filename
@@ -17,10 +23,15 @@ from django.contrib import messages
 from pathlib import PurePosixPath
 from django.http import FileResponse, Http404
 from django.views.decorators.cache import never_cache
-from .forms import (
-    CadastroAlunoForm,
-    RegistroEvolucaoForm,
-    CadastroInstrutorForm
+from .models import (
+    Usuario,
+    RegistroEvolucao,
+    Exercicio,
+    ExercicioTreino,
+    Presenca,
+    SessaoTreino,
+    AlteracaoCarga,
+    ExecucaoSerie,
 )
 from django.core.paginator import Paginator
 
@@ -97,6 +108,30 @@ def listar_treinos(request):
     return render(request, 'academia/treinos.html', {'workouts': fichas})
 
 @login_required
+def historico_treinos(request):
+    if request.user.perfil != 'aluno':
+        raise PermissionDenied
+
+    sessoes = SessaoTreino.objects.filter(
+        ficha__aluno=request.user,
+        status=SessaoTreino.Status.CONCLUIDA
+    ).select_related(
+        'ficha'
+    ).prefetch_related(
+        'series_executadas__exercicio_treino'
+    ).order_by(
+        '-data_hora_fim'
+    )
+
+    return render(
+        request,
+        'academia/historico_treinos.html',
+        {'sessoes': sessoes}
+    )
+
+
+
+@login_required
 def ficha_treino_aluno(request, ficha_id):
     if request.user.perfil != 'aluno':
         raise PermissionDenied
@@ -120,6 +155,23 @@ def ficha_treino_aluno(request, ficha_id):
     sessao_aberta = ficha.sessoes.filter(
         status=SessaoTreino.Status.EM_ANDAMENTO,
     ).first()
+
+    if sessao_aberta:
+        execucoes = {
+            (execucao.exercicio_treino_id, execucao.numero_serie): execucao
+            for execucao in ExecucaoSerie.objects.filter(
+                sessao=sessao_aberta
+            )
+        }
+
+        for exercicio in ficha.exercicios.all():
+            exercicio.series_para_registro = [
+                {
+                    'numero': numero,
+                    'execucao': execucoes.get((exercicio.pk, numero))
+                }
+                for numero in range(1, exercicio.series + 1)
+            ]
 
     return render(
         request,
@@ -212,6 +264,72 @@ def salvar_carga(request, ficha_id, sessao_id, exercicio_id):
 
     return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
 
+@login_required
+@require_POST
+def registrar_serie(request, ficha_id, sessao_id, exercicio_id):
+    if request.user.perfil != 'aluno':
+        raise PermissionDenied
+
+    ficha = get_object_or_404(
+        request.user.fichas_treino,
+        pk=ficha_id
+    )
+
+    try:
+        numero_serie = forms.IntegerField(
+            min_value=1
+        ).clean(request.POST.get('numero_serie'))
+
+        repeticoes = forms.IntegerField(
+            min_value=0
+        ).clean(request.POST.get('repeticoes_realizadas'))
+
+        carga = forms.DecimalField(
+            min_value=Decimal('0'),
+            max_value=Decimal('9999.99'),
+            max_digits=6,
+            decimal_places=2
+        ).clean(request.POST.get('carga_utilizada'))
+
+    except ValidationError:
+        messages.error(request, 'Confira os valores informados para a série.')
+        return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+    with transaction.atomic():
+        sessao = get_object_or_404(
+            ficha.sessoes.select_for_update(),
+            pk=sessao_id,
+            status=SessaoTreino.Status.EM_ANDAMENTO
+        )
+
+        exercicio = get_object_or_404(
+            ficha.exercicios,
+            pk=exercicio_id
+        )
+
+        if numero_serie > exercicio.series:
+            messages.error(request, 'O número da série ultrapassa o total previsto.')
+            return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+        if ExecucaoSerie.objects.filter(
+            sessao=sessao,
+            exercicio_treino=exercicio,
+            numero_serie=numero_serie
+        ).exists():
+            messages.error(request, 'Essa série já foi registrada.')
+            return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
+
+        ExecucaoSerie.objects.create(
+            sessao=sessao,
+            exercicio_treino=exercicio,
+            numero_serie=numero_serie,
+            repeticoes_realizadas=repeticoes,
+            carga_utilizada=carga
+        )
+
+    messages.success(request, f'Série {numero_serie} registrada com sucesso.')
+
+    return redirect('ficha_treino_aluno', ficha_id=ficha.pk)
 
 @login_required
 @require_POST
@@ -289,6 +407,8 @@ def salvar_foto_perfil(request):
         raise PermissionDenied
 
     arquivo = request.FILES.get('foto')
+
+    
     if arquivo is not None and arquivo.size > 5 * 1024 * 1024:
         messages.error(request, 'Escolha uma imagem de até 5 MB.')
         return redirect(destino)
@@ -356,6 +476,32 @@ def painel_administrador(request):
         raise PermissionDenied
 
     return render(request, 'academia/dashboard_administrador.html')
+
+@login_required
+def gerenciar_exercicios(request):
+    if request.user.perfil != 'administrador':
+        raise PermissionDenied
+
+    if request.method == 'POST':
+        form = CadastroExercicioForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Exercício cadastrado com sucesso.')
+            return redirect('gerenciar_exercicios')
+    else:
+        form = CadastroExercicioForm()
+
+    exercicios = Exercicio.objects.order_by('grupo_muscular_principal', 'nome')
+
+    return render(
+        request,
+        'academia/gerenciar_exercicios.html',
+        {
+            'form': form,
+            'exercicios': exercicios,
+        },
+    )
 
 
 @login_required

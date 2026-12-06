@@ -55,6 +55,11 @@ urlpatterns = [
         name='painel_administrador'
     ),
     path(
+        'administrador/exercicios/',
+        views.gerenciar_exercicios,
+        name='gerenciar_exercicios',
+    ),
+    path(
         'cadastrar-aluno/',
         views.cadastrar_aluno,
         name='cadastrar_aluno'
@@ -92,6 +97,16 @@ urlpatterns = [
         'administrador/presencas/',
         views.listar_presencas,
         name='listar_presencas',
+    ),
+    path(
+        'treinos/<int:ficha_id>/sessao/<int:sessao_id>/exercicio/<int:exercicio_id>/registrar-serie/',
+        views.registrar_serie,
+        name='registrar_serie'
+    ),
+    path(
+        'historico-treinos/',
+        views.historico_treinos,
+        name='historico_treinos'
     ),
 
 ]

@@ -1,0 +1,83 @@
+
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Histórico de treinos - Academia IFMG</title>
+    <link rel="stylesheet" href="{% static 'css/treinos.css' %}">
+    <link rel="icon" href="{% static 'img/favicon.png' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'painel_aluno' %}">
+            <span class="brand__name">IFMG</span>
+            <span class="brand__campus">Campus Bambuí / Academia</span>
+        </a>
+        <span class="header-note">Área do aluno</span>
+    </header>
+
+    <main class="app-shell">
+        <a class="back-link" href="{% url 'painel_aluno' %}">
+            Voltar ao painel
+        </a>
+
+        <header class="page-intro">
+            <h1>Histórico de treinos</h1>
+            <p>Consulte suas sessões de treino concluídas.</p>
+        </header>
+
+        {% for sessao in sessoes %}
+            <article class="historico-sessao">
+                <h2>{{ sessao.ficha.titulo }}</h2>
+
+                <p>
+                    <strong>Data:</strong>
+                    {{ sessao.data_hora_inicio|date:"d/m/Y H:i" }}
+                </p>
+
+                {% if sessao.data_hora_fim %}
+                    <p>
+                        <strong>Horário de término:</strong>
+                        {{ sessao.data_hora_fim|date:"H:i" }}
+                    </p>
+                    <p>
+                        <strong>Duração:</strong>
+                        {{ sessao.data_hora_fim|timeuntil:sessao.data_hora_inicio }}
+                    </p>
+                {% endif %}
+
+                {% if sessao.esforco_borg_cr10 != None %}
+                    <p>
+                        <strong>Esforço percebido:</strong>
+                        {{ sessao.esforco_borg_cr10 }}/10
+                    </p>
+                {% endif %}
+
+                {% if sessao.feedback_aluno %}
+                    <p>
+                        <strong>Seu feedback:</strong>
+                        {{ sessao.feedback_aluno }}
+                    </p>
+                {% endif %}
+
+                <h3>Séries executadas</h3>
+
+                {% for execucao in sessao.series_executadas.all %}
+                    <p>
+                        <strong>{{ execucao.exercicio_treino.nome }}</strong>
+                        — Série {{ execucao.numero_serie }}
+                        — {{ execucao.repeticoes_realizadas }} repetições
+                        — {{ execucao.carga_utilizada }} kg
+                    </p>
+                {% empty %}
+                    <p>Nenhuma série foi registrada nesta sessão.</p>
+                {% endfor %}
+            </article>
+        {% empty %}
+            <p>Você ainda não possui treinos concluídos.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

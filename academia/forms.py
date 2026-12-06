@@ -6,6 +6,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.forms import inlineformset_factory
 
 from .models import (
+    Exercicio,
     ExercicioTreino,
     FichaTreino,
     RegistroEvolucao,
@@ -132,4 +133,35 @@ class CadastroInstrutorForm(UserCreationForm):
             'first_name': 'Nome',
             'last_name': 'Sobrenome',
             'email': 'E-mail',
+        }
+
+class CadastroExercicioForm(forms.ModelForm):
+    class Meta:
+        model = Exercicio
+        fields = (
+            'nome',
+            'grupo_muscular_principal',
+            'descricao',
+            'video_caminho',
+        )
+        labels = {
+            'nome': 'Nome do exercício',
+            'grupo_muscular_principal': 'Grupo muscular principal',
+            'descricao': 'Descrição',
+            'video_caminho': 'Caminho do vídeo',
+        }
+        widgets = {
+            'nome': forms.TextInput(attrs={
+                'placeholder': 'Ex.: Supino reto',
+            }),
+            'grupo_muscular_principal': forms.TextInput(attrs={
+                'placeholder': 'Ex.: Peitoral',
+            }),
+            'descricao': forms.Textarea(attrs={
+                'rows': 3,
+                'placeholder': 'Descreva como o exercício é realizado.',
+            }),
+            'video_caminho': forms.TextInput(attrs={
+                'placeholder': 'Ex.: exercicios/Supino reto.mp4',
+            }),
         }
