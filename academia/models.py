@@ -1,7 +1,11 @@
 
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.files.storage import storages
 
+
+def armazenamento_fotos_perfil():
+    return storages['fotos_perfil']
 
 class UsuarioManager(BaseUserManager):
     def create_user(self, identificador, password=None, **extra_fields):
@@ -77,6 +81,12 @@ class Usuario(AbstractUser):
         decimal_places=2,
         null=True,
         blank=True
+    )
+    foto_perfil = models.ImageField(
+        upload_to='fotos_perfil/',
+        storage=armazenamento_fotos_perfil,
+        max_length=255,
+        blank=True,
     )
 
 

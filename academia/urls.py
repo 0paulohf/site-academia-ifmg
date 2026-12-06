@@ -75,4 +75,11 @@ urlpatterns = [
         name='criar_ficha_treino'
     ),
 
+    path('perfil/foto/', views.foto_perfil, name='foto_perfil'),
+    path(
+        'perfil/foto/salvar/',
+        views.salvar_foto_perfil,
+        name='salvar_foto_perfil',
+    ),
+
 ]

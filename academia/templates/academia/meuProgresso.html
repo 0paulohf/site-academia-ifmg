@@ -13,6 +13,7 @@
     </head>
     <body>
         <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
         <header class="site-header">
             <a class="brand" href="{% url 'painel_aluno' %}" aria-label="Academia, IFMG Campus Bambuí — início">
                 <span class="brand__name">IFMG</span>
@@ -36,19 +37,55 @@
                 </div>
             </header>
 
+            {% for message in messages %}
+                {% if message.level_tag == 'error' %}
+                    <p class="field-error" role="alert">{{ message }}</p>
+                {% else %}
+                    <p class="success-message" role="status">{{ message }}</p>
+                {% endif %}
+            {% endfor %}
+
             <section class="profile-summary" aria-labelledby="profile-title">
                 <h2 id="profile-title">Dados pessoais</h2>
+
                 <div class="student-profile">
                     <div class="profile-photo">
-                        <div class="photo-placeholder" aria-hidden="true">
-                            <svg viewBox="0 0 48 48" fill="none">
-                                <circle cx="24" cy="16" r="8" />
-                                <path d="M8 41c1.8-8 7.5-12 16-12s14.2 4 16 12" />
-                            </svg>
-                        </div>
-                        <button class="primary-button photo-button" type="button" disabled>
-                            Adicionar foto
-                        </button>
+                        {% if request.user.foto_perfil %}
+                            <div class="photo-placeholder">
+                                <img class="profile-photo__image"
+                                     src="{% url 'foto_perfil' %}"
+                                     alt="Sua foto de perfil">
+                            </div>
+                        {% else %}
+                            <div class="photo-placeholder" aria-hidden="true">
+                                <svg viewBox="0 0 48 48" fill="none">
+                                    <circle cx="24" cy="16" r="8" />
+                                    <path d="M8 41c1.8-8 7.5-12 16-12s14.2 4 16 12" />
+                                </svg>
+                            </div>
+                        {% endif %}
+
+                        <form id="form-foto-perfil"
+                              method="post"
+                              enctype="multipart/form-data"
+                              action="{% url 'salvar_foto_perfil' %}">
+                            {% csrf_token %}
+                            <input id="arquivo-foto-perfil"
+                                   type="file"
+                                   name="foto"
+                                   accept="image/jpeg,image/png"
+                                   hidden>
+
+                            <button id="botao-foto-perfil"
+                                    class="primary-button photo-button"
+                                    type="button">
+                                {% if request.user.foto_perfil %}
+                                    Trocar foto
+                                {% else %}
+                                    Adicionar foto
+                                {% endif %}
+                            </button>
+                        </form>
                     </div>
 
                     <dl class="student-details">
@@ -70,6 +107,7 @@
 
             <section class="profile-summary" aria-labelledby="weight-title">
                 <h2 id="weight-title">Peso corporal</h2>
+
                 <p class="current-weight">
                     Peso atual:
                     <strong>
@@ -78,14 +116,9 @@
                     {% if ultimo_registro %}<span>em {{ ultimo_registro.data|date:"d/m/Y" }}</span>{% endif %}
                 </p>
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <p class="success-message" role="status">{{ message }}</p>
-                    {% endfor %}
-                {% endif %}
-
                 <form class="weight-form profile-weight-form" method="post">
                     {% csrf_token %}
+
                     <div class="field">
                         <label for="{{ form.peso_corporal.id_for_label }}">Registrar novo peso (kg)</label>
                         {{ form.peso_corporal }}
@@ -93,12 +126,28 @@
                             <p class="field-error" role="alert">{{ form.peso_corporal.errors|join:", " }}</p>
                         {% endif %}
                     </div>
+
                     {% if form.non_field_errors %}
                         <p class="field-error" role="alert">{{ form.non_field_errors|join:", " }}</p>
                     {% endif %}
+
                     <button class="primary-button" type="submit">Salvar peso</button>
                 </form>
             </section>
         </main>
+
+        <script>
+            const formularioFoto = document.getElementById('form-foto-perfil');
+            const arquivoFoto = document.getElementById('arquivo-foto-perfil');
+            const botaoFoto = document.getElementById('botao-foto-perfil');
+
+            botaoFoto.addEventListener('click', () => arquivoFoto.click());
+
+            arquivoFoto.addEventListener('change', () => {
+                if (arquivoFoto.files.length > 0) {
+                    formularioFoto.requestSubmit();
+                }
+            });
+        </script>
     </body>
 </html>

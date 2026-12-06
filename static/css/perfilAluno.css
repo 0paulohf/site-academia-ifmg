@@ -226,3 +226,17 @@
         padding: 11px 12px;
     }
 }
+
+.profile-photo .photo-placeholder {
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-photo .photo-placeholder > .profile-photo__image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

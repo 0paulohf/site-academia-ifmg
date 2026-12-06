@@ -9,15 +9,20 @@ from .models import Usuario, RegistroEvolucao, Exercicio, ExercicioTreino, Prese
 from .forms import FichaTreinoForm, ExercicioTreinoForm
 from django.db.models import OuterRef, Prefetch, Subquery
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.utils.text import get_valid_filename
+from django.views.decorators.http import require_POST, require_safe
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from django import forms
 from django.contrib import messages
+from pathlib import PurePosixPath
+from django.http import FileResponse, Http404
+from django.views.decorators.cache import never_cache
 from .forms import (
     CadastroAlunoForm,
     RegistroEvolucaoForm,
 )
+
 
 
 class LoginPorPerfilView(LoginView):
@@ -270,6 +275,71 @@ def meu_progresso(request):
         'form': form,
     })
 
+@login_required
+@require_POST
+def salvar_foto_perfil(request):
+    destinos = {
+        'aluno': 'meu_progresso',
+        'instrutor': 'painel_instrutor',
+        'administrador': 'painel_administrador',
+    }
+    destino = destinos.get(request.user.perfil)
+    if destino is None:
+        raise PermissionDenied
+
+    arquivo = request.FILES.get('foto')
+    if arquivo is not None and arquivo.size > 5 * 1024 * 1024:
+        messages.error(request, 'Escolha uma imagem de até 5 MB.')
+        return redirect(destino)
+
+    try:
+        foto = forms.ImageField().clean(arquivo)
+    except ValidationError:
+        messages.error(request, 'Selecione uma imagem válida em JPG ou PNG.')
+        return redirect(destino)
+
+    extensoes = {'JPEG': 'jpg', 'PNG': 'png'}
+    extensao = extensoes.get(foto.image.format)
+    if extensao is None:
+        messages.error(request, 'Envie uma imagem em JPG ou PNG.')
+        return redirect(destino)
+
+    with transaction.atomic():
+        usuario = Usuario.objects.select_for_update().get(pk=request.user.pk)
+        foto_anterior = usuario.foto_perfil.name
+        armazenamento = usuario.foto_perfil.storage
+
+        # Usa o identificador da conta logada e a extensão da imagem validada.
+        nome = get_valid_filename(f'foto.{usuario.identificador}.{extensao}')
+        usuario.foto_perfil.save(f'{usuario.pk}/{nome}', foto, save=False)
+        usuario.save(update_fields=['foto_perfil'])
+
+        # Remove a foto anterior depois que o novo caminho foi salvo no banco.
+        if foto_anterior and foto_anterior != usuario.foto_perfil.name:
+            transaction.on_commit(
+                lambda: armazenamento.delete(foto_anterior),
+                robust=True,
+            )
+
+    messages.success(request, 'Sua foto foi atualizada.')
+    return redirect(destino)
+
+
+@login_required
+@require_safe
+@never_cache
+def foto_perfil(request):
+    foto = request.user.foto_perfil
+    if not foto:
+        raise Http404
+
+    try:
+        arquivo = foto.open('rb')
+    except FileNotFoundError:
+        raise Http404 from None
+
+    extensao = PurePosixPath(foto.name).suffix
+    return FileResponse(arquivo, filename=f'foto-perfil{extensao}')
 
 @login_required
 def painel_instrutor(request):
