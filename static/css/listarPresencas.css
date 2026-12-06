@@ -1,0 +1,27 @@
+.presencas-tabela {
+    overflow-x: auto;
+}
+
+.presencas-tabela table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.presencas-tabela th,
+.presencas-tabela td {
+    padding: 12px;
+    border-bottom: 1px solid #d4dfd8;
+    text-align: left;
+}
+
+.presencas-tabela th {
+    background: #edf3ef;
+}
+
+.presencas-paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+}

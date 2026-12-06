@@ -87,5 +87,11 @@ urlpatterns = [
         views.cadastrar_instrutor,
         name='cadastrar_instrutor',
     ),
+    
+    path(
+        'administrador/presencas/',
+        views.listar_presencas,
+        name='listar_presencas',
+    ),
 
 ]

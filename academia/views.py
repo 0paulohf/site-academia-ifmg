@@ -1,4 +1,3 @@
-
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -23,6 +22,7 @@ from .forms import (
     RegistroEvolucaoForm,
     CadastroInstrutorForm
 )
+from django.core.paginator import Paginator
 
 
 
@@ -356,6 +356,23 @@ def painel_administrador(request):
         raise PermissionDenied
 
     return render(request, 'academia/dashboard_administrador.html')
+
+
+@login_required
+def listar_presencas(request):
+    if request.user.perfil != 'administrador':
+        raise PermissionDenied
+
+    presencas = Presenca.objects.select_related('aluno').order_by(
+        '-data', '-horario_entrada', '-pk',
+    )
+    pagina = Paginator(presencas, 25).get_page(request.GET.get('pagina'))
+
+    return render(
+        request,
+        'academia/listar_presencas.html',
+        {'pagina': pagina},
+    )
 
 
 @login_required

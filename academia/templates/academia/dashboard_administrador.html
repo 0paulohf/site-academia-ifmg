@@ -12,11 +12,15 @@
     </head>
     <body>
         <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
         <header class="site-header">
             <div class="brand" aria-label="Academia, IFMG Campus Bambuí">
                 <span class="brand__name">IFMG</span>
-                <span class="brand__campus">Campus Bambuí <span aria-hidden="true">/</span> Academia</span>
+                <span class="brand__campus">
+                    Campus Bambuí <span aria-hidden="true">/</span> Academia
+                </span>
             </div>
+
             <div class="header-actions">
                 <span class="header-note">Painel do administrador</span>
                 <form class="logout-form" method="post" action="{% url 'logout' %}">
@@ -34,6 +38,7 @@
 
             <section class="task-panel" aria-labelledby="task-title">
                 <h2 id="task-title">O que deseja fazer?</h2>
+
                 <div class="task-list">
                     <article class="task-row">
                         <span class="task-icon" aria-hidden="true">
@@ -46,7 +51,9 @@
                             <h3>Cadastrar novo aluno</h3>
                             <p>Registre um aluno e seus dados para começar o acompanhamento.</p>
                         </div>
-                        <a class="task-button" href="{% url 'cadastrar_aluno' %}">Cadastrar aluno</a>
+                        <a class="task-button" href="{% url 'cadastrar_aluno' %}">
+                            Cadastrar aluno
+                        </a>
                     </article>
 
                     <article class="task-row">
@@ -60,9 +67,25 @@
                             <h3>Alunos cadastrados</h3>
                             <p>Consulte a lista e acesse os perfis dos alunos.</p>
                         </div>
-                        <a class="task-button task-button--secondary" href="{% url 'listar_alunos' %}"
-                            >Acessar alunos</a
-                        >
+                        <a class="task-button task-button--secondary" href="{% url 'listar_alunos' %}">
+                            Acessar alunos
+                        </a>
+                    </article>
+
+                    <article class="task-row">
+                        <span class="task-icon" aria-hidden="true">
+                            <svg viewBox="0 0 28 28" fill="none">
+                                <circle cx="10" cy="8" r="4" />
+                                <path d="M2 23v-2a8 8 0 0 1 14-5M19 15h7m-7 5h7m-7 5h5" />
+                            </svg>
+                        </span>
+                        <div class="task-copy">
+                            <h3>Presenças dos alunos</h3>
+                            <p>Consulte as presenças registradas nos treinos.</p>
+                        </div>
+                        <a class="task-button" href="{% url 'listar_presencas' %}">
+                            Ver presenças
+                        </a>
                     </article>
 
                     <article class="task-row task-row--last">
@@ -76,11 +99,9 @@
                             <h3>Cadastrar instrutor</h3>
                             <p>Registre um instrutor para começar o acompanhamento dos alunos.</p>
                         </div>
-                        
-                        <a class="task-button" href="{% url 'cadastrar_instrutor' %}">
+                        <a class="task-button task-button--secondary" href="{% url 'cadastrar_instrutor' %}">
                             Cadastrar instrutor
                         </a>
-                        
                     </article>
                 </div>
             </section>

@@ -1,0 +1,77 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#155a45">
+    <title>Presenças dos alunos - Academia IFMG Campus Bambuí</title>
+    <link rel="stylesheet" href="{% static 'css/cadastroAluno.css' %}">
+    <link rel="icon" href="{% static 'img/favicon.png' %}">
+    <link rel="stylesheet" href="{% static 'css/listarPresencas.css' %}">
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="site-header">
+        <a class="brand" href="{% url 'painel_administrador' %}">
+            <span class="brand__name">IFMG</span>
+            <span class="brand__campus">Campus Bambuí / Academia</span>
+        </a>
+        <span class="header-note">Painel do administrador</span>
+    </header>
+
+    <main class="registration-shell" id="conteudo" tabindex="-1">
+        <a class="back-link" href="{% url 'painel_administrador' %}">Voltar ao painel</a>
+
+        <header class="page-intro">
+            <h1>Presenças dos alunos</h1>
+            <p>Consulte as entradas registradas ao iniciar um treino.</p>
+        </header>
+
+        <section class="registration-panel" aria-label="Registros de presença">
+            {% if pagina.object_list %}
+                <div class="presencas-tabela" tabindex="0" role="region"
+                     aria-label="Tabela de presenças">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Aluno</th>
+                                <th scope="col">Matrícula</th>
+                                <th scope="col">Data</th>
+                                <th scope="col">Entrada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for presenca in pagina %}
+                                <tr>
+                                    <td>{{ presenca.aluno.get_full_name|default:"Nome não informado" }}</td>
+                                    <td>{{ presenca.aluno.identificador }}</td>
+                                    <td>{{ presenca.data|date:"d/m/Y" }}</td>
+                                    <td>{{ presenca.horario_entrada|time:"H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if pagina.has_other_pages %}
+                    <nav class="presencas-paginacao" aria-label="Páginas de presenças">
+                        {% if pagina.has_previous %}
+                            <a href="?pagina={{ pagina.previous_page_number }}">Anterior</a>
+                        {% endif %}
+
+                        <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+
+                        {% if pagina.has_next %}
+                            <a href="?pagina={{ pagina.next_page_number }}">Próxima</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p>Ainda não há presenças registradas.</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
